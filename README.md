@@ -24,8 +24,6 @@ Install these tools first:
 - Node.js and npm
 - A database client, such as MySQL Workbench
 
-You also need the shared database credentials from the project owner or team lead. Do not commit database passwords, production secrets, or private credentials to Git.
-
 ## Clone the Project
 
 ```bash
