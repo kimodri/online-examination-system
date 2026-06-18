@@ -1,58 +1,144 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Online Examination System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel-based online examination system for collaborative development.
 
-## About Laravel
+This guide explains how to clone the project, configure the local environment, connect to the shared database, and start developing safely.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.3+
+- Laravel 13
+- Composer
+- Node.js and npm
+- Vite
+- Bootstrap 5
+- Shared team database
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Before You Start
 
-## Learning Laravel
+Install these tools first:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Git
+- PHP 8.3 or newer
+- Composer
+- Node.js and npm
+- A database client, such as MySQL Workbench
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+You also need the shared database credentials from the project owner or team lead. Do not commit database passwords, production secrets, or private credentials to Git.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Clone the Project
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <repository-url>
+cd online-examination-system
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Replace `<repository-url>` with the actual GitHub repository URL.
 
-## Contributing
+## Install Dependencies
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Install PHP dependencies:
 
-## Code of Conduct
+```bash
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Install frontend dependencies:
 
-## Security Vulnerabilities
+```bash
+npm install
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## License
+## IVE ALREADY INCLUDED THE DB CREDENTIALS ON THE .ENV FILE
+## IT CAN ALSO BE USED FOR LOCAL DEV
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Run the App Locally
+
+Start the Laravel development server:
+
+```bash
+php artisan serve
+```
+
+In another terminal, start Vite:
+
+```bash
+npm run dev
+```
+
+Open the app at:
+
+```text
+http://localhost:8000
+```
+
+## Build Frontend Assets
+
+For production-style compiled assets:
+
+```bash
+npm run build
+```
+
+## Run Tests
+
+```bash
+php artisan test
+```
+
+Run tests before pushing changes when possible.
+
+## Useful Laravel Commands
+
+Clear cached config:
+
+```bash
+php artisan config:clear
+```
+
+Clear app cache:
+
+```bash
+php artisan cache:clear
+```
+
+List registered routes:
+
+```bash
+php artisan route:list
+```
+
+Run pending migrations only:
+
+```bash
+php artisan migrate
+```
+
+Only run migrations against the shared database after checking with the team.
+
+## Troubleshooting
+
+If the app cannot find the application key:
+
+```bash
+php artisan key:generate
+```
+
+If environment changes are not applying:
+
+```bash
+php artisan config:clear
+```
+
+If frontend changes are not showing:
+
+```bash
+npm run dev
+```
+
+If dependencies are missing:
+
+```bash
+composer install
+npm install
