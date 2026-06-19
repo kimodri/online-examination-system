@@ -35,6 +35,7 @@
                             <th>Name</th>
                             <th>Description</th>
                             <th>Class Code</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -48,6 +49,9 @@
                                             onclick="navigator.clipboard.writeText('{{ $subject->class_code }}')">
                                         Copy
                                     </button>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ route('subject.viewSubject', $subject->id) }}" class="btn btn-sm btn-outline-primary">Manage</a>
                                 </td>
                             </tr>
                         @endforeach
