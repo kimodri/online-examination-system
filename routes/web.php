@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\Route;
 
 // Landing page route
@@ -24,28 +25,21 @@ Route::group(['prefix' => 'login'], function(){
 });
 
 
-// TODO:
-// // Authenticated routes
-// Route::middleware(['auth'])->group(function () {
-//     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+// Authenticated routes
+Route::middleware(['auth'])->group(function () {
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-//     // Role-scoped dashboards (placeholders for now)
-//     Route::middleware('role:creator')->get('/creator/dashboard', [DashboardController::class, 'creatorDashboard'])->name('creator.dashboard');
-//     Route::middleware('role:taker')->get('/taker/dashboard', [DashboardController::class, 'takerDashboard'])->name('taker.dashboard');
-// });
+    // Taker-only features
+    Route::middleware('role:taker')->get('/taker/dashboard', [DashboardController::class, 'takerDashboard'])->name('taker.dashboard');
 
-// // All creator-only features live under one guard
-// Route::middleware(['auth', 'role:creator'])->group(function () {
-//     Route::get('/creator/dashboard', [DashboardController::class, 'creatorDashboard'])->name('creator.dashboard');
+    // Creator-only features
+    Route::middleware('role:creator')->group(function () {
+        Route::get('/creator/dashboard', [DashboardController::class, 'creatorDashboard'])->name('creator.dashboard');
 
-//     // FR-2.1 — a "Create Subject" button on the dashboard posts here
-//     Route::resource('subjects', SubjectController::class);
-//     // → subjects.index, subjects.create, subjects.store, subjects.show, subjects.edit, subjects.update, subjects.destroy
-// });
-
-// Route::middleware(['auth', 'role:taker'])->group(function () {
-//     Route::get('/taker/dashboard', [DashboardController::class, 'takerDashboard'])->name('taker.dashboard');
-
-//     // FR-4.1 — "Join Subject" form posts here
-//     Route::post('/enroll', [EnrollmentController::class, 'store'])->name('enroll.store');
-// });
+        // FR-2.1 — Create a subject with an auto-generated class code
+        Route::group(['prefix' => 'subjects'], function () {
+            Route::get('/create', [SubjectController::class, 'viewCreateSubject'])->name('subject.viewCreateSubject');
+            Route::post('/', [SubjectController::class, 'submitCreateSubject'])->name('subject.submitCreateSubject');
+        });
+    });
+});
