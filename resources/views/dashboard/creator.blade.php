@@ -35,6 +35,7 @@
                             <th>Name</th>
                             <th>Description</th>
                             <th>Class Code</th>
+                            <th>Enrolled</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -50,6 +51,7 @@
                                         Copy
                                     </button>
                                 </td>
+                                <td><span class="badge bg-info text-dark">{{ $subject->enrolled_count }}</span></td>
                                 <td class="text-end">
                                     <a href="{{ route('subject.viewSubject', $subject->id) }}" class="btn btn-sm btn-outline-primary">Manage</a>
                                 </td>

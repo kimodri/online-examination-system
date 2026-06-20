@@ -72,11 +72,14 @@
                                         ({{ $exam->question_count }} questions · {{ $exam->duration_minutes }} min)
                                     </span>
                                     @php
-                                        $badge = ['draft' => 'secondary', 'published' => 'success', 'closed' => 'dark'][$exam->status] ?? 'secondary';
+                                        $badge = ['draft' => 'secondary', 'scheduled' => 'info', 'active' => 'success', 'closed' => 'dark'][$exam->display_status] ?? 'secondary';
                                     @endphp
-                                    <span class="badge bg-{{ $badge }} ms-1">{{ ucfirst($exam->status) }}</span>
+                                    <span class="badge bg-{{ $badge }} ms-1">{{ ucfirst($exam->display_status) }}</span>
                                 </span>
-                                <a href="{{ route('exam.viewPreviewExam', $exam->id) }}" class="btn btn-sm btn-outline-secondary">Preview</a>
+                                <span class="d-flex gap-2">
+                                    <a href="{{ route('exam.viewPreviewExam', $exam->id) }}" class="btn btn-sm btn-outline-secondary">Preview</a>
+                                    <a href="{{ route('exam.viewExamResults', $exam->id) }}" class="btn btn-sm btn-outline-primary">Results</a>
+                                </span>
                             </li>
                         @endforeach
                     </ul>
