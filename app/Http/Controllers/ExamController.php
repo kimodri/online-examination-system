@@ -107,4 +107,53 @@ class ExamController extends Controller
 
         return view('exams.preview', compact('exam', 'questions'));
     }
+
+    public function viewExamResults($examId){
+        $exam = $this->findOwnedExam($examId);
+
+        // Completed attempts with the Taker's name, best score first.
+        $attempts = DB::table('exam_attempts')
+            ->join('users', 'users.id', '=', 'exam_attempts.taker_id')
+            ->where('exam_attempts.exam_id', $exam->id)
+            ->whereIn('exam_attempts.status', ['submitted', 'graded'])
+            ->orderByDesc('exam_attempts.score')
+            ->select(
+                'exam_attempts.id',
+                'exam_attempts.taker_id',
+                'users.name',
+                'exam_attempts.score',
+                'exam_attempts.total_questions',
+                'exam_attempts.submitted_at'
+            )
+            ->get()
+            ->map(function ($attempt) {
+                // Per-question breakdown: selected vs correct answer, with correctness.
+                $attempt->breakdown = DB::table('attempt_answers as aa')
+                    ->join('questions as q', 'q.id', '=', 'aa.question_id')
+                    ->leftJoin('question_choices as sc', 'sc.id', '=', 'aa.selected_choice_id')
+                    ->leftJoin('question_choices as cc', function ($join) {
+                        $join->on('cc.question_id', '=', 'q.id')->where('cc.is_correct', '=', true);
+                    })
+                    ->where('aa.attempt_id', $attempt->id)
+                    ->select(
+                        'q.question_text',
+                        'aa.is_correct',
+                        'sc.choice_text as selected_text',
+                        'cc.choice_text as correct_text'
+                    )
+                    ->get();
+                return $attempt;
+            });
+
+        // Stats over attempts that have a numeric score. Recomputed on each load.
+        $scored = $attempts->whereNotNull('score');
+        $stats = $scored->isEmpty() ? null : [
+            'count'   => $scored->count(),
+            'average' => round($scored->avg('score'), 2),
+            'highest' => $scored->max('score'),
+            'lowest'  => $scored->min('score'),
+        ];
+
+        return view('exams.results', compact('exam', 'attempts', 'stats'));
+    }
 }

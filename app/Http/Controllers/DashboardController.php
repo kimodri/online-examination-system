@@ -11,7 +11,13 @@ class DashboardController extends Controller
         $subjects = DB::table('subjects')
             ->where('creator_id', Auth::id())
             ->orderByDesc('created_at')
-            ->get();
+            ->get()
+            ->map(function ($subject) {
+                $subject->enrolled_count = DB::table('enrollments')
+                    ->where('subject_id', $subject->id)
+                    ->count();
+                return $subject;
+            });
 
         return view('dashboard.creator', ['subjects' => $subjects]);
     }

@@ -57,5 +57,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/subjects/{subject}/exams/create', [ExamController::class, 'viewCreateExam'])->name('exam.viewCreateExam');
         Route::post('/subjects/{subject}/exams', [ExamController::class, 'submitCreateExam'])->name('exam.submitCreateExam');
         Route::get('/exams/{exam}/preview', [ExamController::class, 'viewPreviewExam'])->name('exam.viewPreviewExam');
+        Route::get('/exams/{exam}/results', [ExamController::class, 'viewExamResults'])->name('exam.viewExamResults');
     });
 });

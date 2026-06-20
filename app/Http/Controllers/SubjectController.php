@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ChecksOwnership;
+use App\Support\ExamStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -74,6 +75,7 @@ class SubjectController extends Controller
                 $exam->question_count = DB::table('exam_questions')
                     ->where('exam_id', $exam->id)
                     ->count();
+                $exam->display_status = ExamStatus::for($exam);
                 return $exam;
             });
 
