@@ -121,7 +121,6 @@
     </style>
 </head>
 <body>
-    @php($role = $role ?? request('role'))
     <div class="container py-5">
         <div class="d-flex justify-content-center">
             <div class="examora-card">
@@ -132,16 +131,6 @@
 
                 <form method="POST" action="{{ route('registration.submitRegistration') }}">
                     @csrf
-
-                    <div class="mb-3">
-                        <label for="role" class="form-label">I am a</label>
-                        <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
-                            <option value="" disabled {{ !$role ? 'selected' : '' }}>Select your role...</option>
-                            <option value="creator" {{ $role === 'creator' ? 'selected' : '' }}>Faculty (Creator)</option>
-                            <option value="taker" {{ $role === 'taker' ? 'selected' : '' }}>Student (Taker)</option>
-                        </select>
-                        @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
 
                     <div class="mb-3">
                         <label for="name" class="form-label">Full name</label>

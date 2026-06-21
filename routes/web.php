@@ -27,6 +27,29 @@ Route::group(['prefix' => 'login'], function(){
     Route::post('/', [LoginController::class, 'submitLogin'])->name('login.submitLogin');
 });
 
+// Route for role selection
+Route::get('/choose-role', function () {
+    return view('roleselection', ['authedMode' => Illuminate\Support\Facades\Auth::check()]);
+})->name('role.selection');
+
+Route::post('/choose-role', function (Illuminate\Http\Request $request) {
+    $validated = $request->validate([
+        'role' => 'required|in:creator,taker',
+    ]);
+
+    Illuminate\Support\Facades\DB::table('users')
+        ->where('id', Illuminate\Support\Facades\Auth::id())
+        ->update([
+            'role' => $validated['role'],
+            'updated_at' => now(),
+        ]);
+
+    return match ($validated['role']) {
+        'creator' => redirect()->route('creator.dashboard'),
+        'taker'   => redirect()->route('taker.dashboard'),
+    };
+})->name('role.choose')->middleware('auth');
+
 // Authenticated routes
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
