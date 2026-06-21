@@ -88,8 +88,38 @@ class DashboardController extends Controller
         return view('dashboard.creator', compact('subjects', 'ongoingExam', 'recentExams'));
     }
 
-    public function takerDashboard(){
-        // return view('taker.dashboard');
-        return 'dashboard';
+    public function takerDashboard() 
+    {
+        // Get the current timestamp to verify the exam availability window
+        $now = now();
+
+        // Retrieve currently active exams for subjects the taker is enrolled in
+        $activeExams = DB::table('exams')
+            ->join('subjects', 'exams.subject_id', '=', 'subjects.id')
+            ->join('enrollments', 'subjects.id', '=', 'enrollments.subject_id')
+            ->where('enrollments.taker_id', Auth::id())
+            ->where('exams.status', 'published') // Ensure the exam isn't a draft or closed
+            ->where(function ($query) use ($now) {
+                // Check that the current time is after the start time, or start time is null
+                $query->where('exams.starts_at', '<=', $now)
+                      ->orWhereNull('exams.starts_at');
+            })
+            ->where(function ($query) use ($now) {
+                // Check that the current time is before the end time, or end time is null
+                $query->where('exams.ends_at', '>=', $now)
+                      ->orWhereNull('exams.ends_at');
+            })
+            ->select(
+                'exams.id',
+                'exams.title as exam_name',
+                'subjects.name as subject',
+                'exams.duration_minutes as time_limit'
+            )
+            ->orderBy('exams.starts_at', 'asc') // Optional: ordering by upcoming exams
+            ->get();
+
+        // Pass the result to the taker's dashboard view
+        return $activeExams;
+        // return view('dashboard.taker', compact('activeExams'));
     }
 }

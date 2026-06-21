@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\QuestionController;
@@ -55,7 +56,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     // Taker-only features
-    Route::middleware('role:taker')->get('/taker/dashboard', [DashboardController::class, 'takerDashboard'])->name('taker.dashboard');
+    Route::middleware('role:taker')->group(function () {
+        Route::get('/taker/dashboard', [DashboardController::class, 'takerDashboard'])->name('taker.dashboard');
+        Route::post('/enroll', [EnrollmentController::class, 'submitEnroll'])->name('enroll.submitEnroll');
+        
+    });
 
     // Creator-only features
     Route::middleware('role:creator')->group(function () {
