@@ -174,7 +174,7 @@
                 <div class="story-stats">
                     <div><div class="num">5 days</div><div class="label">Project Development</div></div>
                     <div class="divider"></div>
-                    <div><div class="num">99.9%</div><div class="label">Pure Will Power + 0.1% Coffee</div></div>
+                    <div><div class="num">99.9%</div><div class="label">Pure Will Power + 0.01% Coffee</div></div>
                 </div>
             </div>
         </section>

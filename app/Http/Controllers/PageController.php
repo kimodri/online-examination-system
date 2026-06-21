@@ -9,9 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class PageController extends Controller
 {
-    // -------------------------------------------------------
     // Profile — dispatches to the correct view by role
-    // -------------------------------------------------------
     public function profile()
     {
         $user = Auth::user();
@@ -89,9 +87,8 @@ class PageController extends Controller
         return view('profile.student', compact('stats', 'activity'));
     }
 
-    // -------------------------------------------------------
+
     // Settings — dispatches to the correct view by role
-    // -------------------------------------------------------
     public function settings()
     {
         $user = Auth::user();
@@ -135,9 +132,7 @@ class PageController extends Controller
         return back()->with('success', 'Profile updated successfully.');
     }
 
-    // -------------------------------------------------------
     // Static public pages (no auth required)
-    // -------------------------------------------------------
     public function helpCenter()
     {
         if (Auth::check()) {
@@ -148,17 +143,11 @@ class PageController extends Controller
 
     public function about()
     {
-        if (Auth::check()) {
-            return view('about-portal', ['role' => Auth::user()->role]);
-        }
         return view('about');
     }
 
     public function terms()
     {
-        if (Auth::check()) {
-            return view('terms-portal', ['role' => Auth::user()->role]);
-        }
         return view('terms');
     }
 }
