@@ -14,7 +14,6 @@
     <div class="page-head">
         <div>
             <h1>{{ $examId ? 'Select Exam Questions' : 'Question Bank' }}</h1>
-            <p class="page-head__subtitle">CLASS: {{ $subject->code ?? 'CS303' }} - {{ $subjectName }}</p>
         </div>
         @if($examId)
             <div class="tabbar">
