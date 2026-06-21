@@ -21,11 +21,11 @@ Route::group(['prefix' => 'register'], function() {
 });
 
 // Routes for Login
+Route::get('/signin', [LoginController::class, 'viewLogin'])->name('login');
 Route::group(['prefix' => 'login'], function(){
     Route::get('/', [LoginController::class, 'viewLogin'])->name('login.viewLogin');
     Route::post('/', [LoginController::class, 'submitLogin'])->name('login.submitLogin');
 });
-
 
 // Authenticated routes
 Route::middleware(['auth'])->group(function () {
@@ -38,25 +38,36 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('role:creator')->group(function () {
         Route::get('/creator/dashboard', [DashboardController::class, 'creatorDashboard'])->name('creator.dashboard');
 
-        // FR-2.1 — Create a subject with an auto-generated class code
-        // NOTE: keep '/create' above '/{subject}' so it isn't captured as an id.
-        Route::group(['prefix' => 'subjects'], function () {
-            Route::get('/create', [SubjectController::class, 'viewCreateSubject'])->name('subject.viewCreateSubject');
-            Route::post('/', [SubjectController::class, 'submitCreateSubject'])->name('subject.submitCreateSubject');
-            Route::get('/{subject}', [SubjectController::class, 'viewSubject'])->name('subject.viewSubject');
-        });
+        // FIX: register the course list route explicitly so the sidebar link resolves correctly.
+        Route::get('/subjects', [SubjectController::class, 'viewAllSubjects'])->name('subject.viewAllSubjects');
+        Route::get('/subjects/create', [SubjectController::class, 'viewCreateSubject'])->name('subject.viewCreateSubject');
+        Route::post('/subjects', [SubjectController::class, 'submitCreateSubject'])->name('subject.submitCreateSubject');
+        Route::post('/subjects/batch-delete', [SubjectController::class, 'submitBatchDeleteSubjects'])->name('subject.submitBatchDeleteSubjects');
+        Route::get('/subjects/{subject}', [SubjectController::class, 'viewSubject'])->name('subject.viewSubject');
+        Route::get('/subjects/{subject}/edit', [SubjectController::class, 'viewEditSubject'])->name('subject.viewEditSubject');
+        Route::post('/subjects/{subject}/edit', [SubjectController::class, 'submitEditSubject'])->name('subject.submitEditSubject');
 
         // FR-2.2 — Question bank
         Route::get('/subjects/{subject}/questions/create', [QuestionController::class, 'viewCreateQuestion'])->name('question.viewCreateQuestion');
+        Route::get('/subjects/{subject}/questions', [QuestionController::class, 'viewQuestionBank'])->name('question.viewQuestionBank');
         Route::post('/subjects/{subject}/questions', [QuestionController::class, 'submitCreateQuestion'])->name('question.submitCreateQuestion');
         Route::get('/questions/{question}/edit', [QuestionController::class, 'viewEditQuestion'])->name('question.viewEditQuestion');
         Route::post('/questions/{question}', [QuestionController::class, 'submitEditQuestion'])->name('question.submitEditQuestion');
         Route::post('/questions/{question}/delete', [QuestionController::class, 'submitDeleteQuestion'])->name('question.submitDeleteQuestion');
 
         // FR-2.3 — Exams
+        // FIX: register the all-exams route used by the sidebar so the link resolves correctly.
+        Route::get('/exams', [ExamController::class, 'viewAllExams'])->name('exam.viewAllExams');
         Route::get('/subjects/{subject}/exams/create', [ExamController::class, 'viewCreateExam'])->name('exam.viewCreateExam');
+        Route::get('/exams/{exam}/edit', [ExamController::class, 'viewEditExam'])->name('exam.viewEditExam');
         Route::post('/subjects/{subject}/exams', [ExamController::class, 'submitCreateExam'])->name('exam.submitCreateExam');
+        Route::post('/exams/{exam}', [ExamController::class, 'submitEditExam'])->name('exam.submitEditExam');
+        Route::post('/exams/{exam}/delete', [ExamController::class, 'submitDeleteExam'])->name('exam.submitDeleteExam');
         Route::get('/exams/{exam}/preview', [ExamController::class, 'viewPreviewExam'])->name('exam.viewPreviewExam');
         Route::get('/exams/{exam}/results', [ExamController::class, 'viewExamResults'])->name('exam.viewExamResults');
+
+        // FR-2.4 — Enrolled students
+        Route::match(['get', 'post'], '/subjects/{subject}/students', [SubjectController::class, 'viewEnrolledStudents'])->name('subject.viewEnrolledStudents');
+        Route::post('/subjects/{subject}/students/{student}/delete', [SubjectController::class, 'deleteStudent'])->name('subject.deleteStudent');
     });
 });
