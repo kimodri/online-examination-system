@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\Log;
 
 class RegistrationController extends Controller
 {
+    // for showing the registration page
     public function viewRegistration(){
         Log::info('GET: Registration Called');
         return view('registration');
     }
 
+    // for submitting registration
     public function submitRegistration(Request $request){
         Log::info('POST: Registration Submitted');
 
@@ -26,7 +28,7 @@ class RegistrationController extends Controller
         ]);
 
         // Insert to database using the Query Builder and obtain the ID.
-        // We set role initially to 'taker' as a temporary fallback, since they choose it on the next page.
+        // Set role initially to 'taker' as a temporary fallback, since they choose it on the next page.
         $userId = DB::table('users')->insertGetId([
             'name'       => $validated['name'],
             'email'      => $validated['email'],

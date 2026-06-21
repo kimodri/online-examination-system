@@ -14,7 +14,7 @@ class QuestionController extends Controller
 
     private const CHOICE_LETTERS = ['A', 'B', 'C', 'D'];
 
-    // Shared landing page for the subject question bank.
+    // for showing the question bank
     public function viewQuestionBank(Request $request, $subjectId)
     {
         $subject = $this->findOwnedSubject($subjectId);
@@ -58,6 +58,7 @@ class QuestionController extends Controller
         return view('questions.index', compact('subject', 'questions', 'selectedIds'));
     }
 
+    // for creating a question
     public function viewCreateQuestion($subjectId){
         $subject = $this->findOwnedSubject($subjectId);
         return view('questions.create', ['subject' => $subject]);
@@ -88,10 +89,16 @@ class QuestionController extends Controller
             ]);
         }
 
+        $redirectTo = $request->input('redirect_to');
+        if ($redirectTo) {
+            return redirect($redirectTo)->with('status', 'Question added to the bank.');
+        }
+
         return redirect()->route('subject.viewSubject', $subject->id)
             ->with('status', 'Question added to the bank.');
     }
 
+    // for editing a question
     public function viewEditQuestion($questionId){
         $question = $this->findOwnedQuestion($questionId);
         $choices = DB::table('question_choices')
@@ -112,6 +119,7 @@ class QuestionController extends Controller
         return view('questions.edit', compact('question', 'choices'));
     }
 
+    // for submitting edit question
     public function submitEditQuestion(Request $request, $questionId){
         Log::info('POST: Edit Question Submitted');
 

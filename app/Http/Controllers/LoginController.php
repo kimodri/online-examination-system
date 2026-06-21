@@ -9,11 +9,13 @@ use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
+    // for showing the login page
     public function viewLogin(){
         Log::info('GET: Login Called');
         return view('login');
     }
 
+    // for submitting login
     public function submitLogin(Request $request){
         Log::info('POST: Login Submitted');
 
@@ -46,6 +48,7 @@ class LoginController extends Controller
         ]);
     }
 
+    // for logging out
     public function logout(Request $request){
         Log::info('POST: Logout Called');
 
