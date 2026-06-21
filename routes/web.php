@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ExamController;
@@ -17,6 +18,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Public static pages
+Route::get('/help-center', [PageController::class, 'helpCenter'])->name('help.center');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 
 // Routes for registration
 Route::group(['prefix' => 'register'], function() {
@@ -57,6 +63,11 @@ Route::post('/choose-role', function (Request $request) {
 // Authenticated routes
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Profile & Settings (shared, role-dispatched)
+    Route::get('/profile', [PageController::class, 'profile'])->name('profile.view');
+    Route::get('/settings', [PageController::class, 'settings'])->name('settings.view');
+    Route::post('/settings', [PageController::class, 'updateSettings'])->name('settings.update');
 
     // Taker-only features
     Route::middleware('role:taker')->group(function () {

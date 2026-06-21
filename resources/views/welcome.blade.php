@@ -156,8 +156,8 @@
 
             <nav class="examora-nav d-none d-md-flex">
                 <a href="{{ url('/') }}" class="active">Home</a>
-                <a href="#about">About</a>
-                <a href="#helpcenter">Help Center</a>
+                <a href="{{ route('about') }}">About</a>
+                <a href="{{ route('help.center') }}">Help Center</a>
             </nav>
 
             <a href="{{ route('login.viewLogin') }}" class="btn btn-examora-signin">Sign in</a>
@@ -195,7 +195,7 @@
         <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
             <span>&copy; 2026 Web Development Project by De Leon, Ferriol, Magan, &amp; Valdez</span>
             <div>
-                <a href="#terms">Terms of Service & Privacy Policy</a>
+                <a href="{{ route('terms') }}">Terms of Service &amp; Privacy Policy</a>
             </div>
         </div>
     </footer>
