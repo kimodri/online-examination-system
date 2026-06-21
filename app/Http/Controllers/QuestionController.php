@@ -12,6 +12,52 @@ class QuestionController extends Controller
 {
     use ChecksOwnership;
 
+    private const CHOICE_LETTERS = ['A', 'B', 'C', 'D'];
+
+    // Shared landing page for the subject question bank.
+    public function viewQuestionBank(Request $request, $subjectId)
+    {
+        $subject = $this->findOwnedSubject($subjectId);
+
+        $questions = DB::table('questions')
+            ->where('subject_id', $subject->id)
+            ->whereNull('deleted_at')
+            ->orderByDesc('created_at')
+            ->paginate(12);
+
+        $questions->getCollection()->transform(function ($question) {
+            $choices = DB::table('question_choices')
+                ->where('question_id', $question->id)
+                ->orderBy('id')
+                ->get();
+
+            $question->prompt = $question->question_text;
+            $question->choices = collect(self::CHOICE_LETTERS)
+                ->mapWithKeys(function ($letter, $index) use ($choices) {
+                    return [$letter => $choices[$index]->choice_text ?? ''];
+                })
+                ->all();
+
+            $correctIndex = $choices->search(fn ($choice) => (bool) $choice->is_correct);
+            $question->correct_choice = $correctIndex !== false ? self::CHOICE_LETTERS[$correctIndex] : 'A';
+
+            return $question;
+        });
+
+        $examId = $request->input('exam');
+        $selectedIds = [];
+        if ($examId && $examId !== 'new') {
+            $selectedIds = DB::table('exam_questions')
+                ->where('exam_id', $examId)
+                ->pluck('question_id')
+                ->all();
+        } elseif ($request->has('question_ids')) {
+            $selectedIds = (array) $request->input('question_ids', []);
+        }
+
+        return view('questions.index', compact('subject', 'questions', 'selectedIds'));
+    }
+
     public function viewCreateQuestion($subjectId){
         $subject = $this->findOwnedSubject($subjectId);
         return view('questions.create', ['subject' => $subject]);
@@ -22,12 +68,12 @@ class QuestionController extends Controller
 
         $subject = $this->findOwnedSubject($subjectId);
 
-        $request->validate(['question_text' => 'required|string']);
+        $request->validate(['prompt' => 'required|string']);
         $choices = $this->normalizeChoices($request);
 
         $questionId = DB::table('questions')->insertGetId([
             'subject_id'    => $subject->id,
-            'question_text' => $request->input('question_text'),
+            'question_text' => $request->input('prompt'),
             'created_at'    => now(),
             'updated_at'    => now(),
         ]);
@@ -53,6 +99,16 @@ class QuestionController extends Controller
             ->orderBy('id')
             ->get();
 
+        $question->prompt = $question->question_text;
+        $question->choices = collect(self::CHOICE_LETTERS)
+            ->mapWithKeys(function ($letter, $index) use ($choices) {
+                return [$letter => $choices[$index]->choice_text ?? ''];
+            })
+            ->all();
+
+        $correctIndex = $choices->search(fn ($choice) => (bool) $choice->is_correct);
+        $question->correct_choice = $correctIndex !== false ? self::CHOICE_LETTERS[$correctIndex] : 'A';
+
         return view('questions.edit', compact('question', 'choices'));
     }
 
@@ -61,24 +117,25 @@ class QuestionController extends Controller
 
         $question = $this->findOwnedQuestion($questionId);
 
-        $request->validate(['question_text' => 'required|string']);
+        $request->validate(['prompt' => 'required|string']);
         $choices = $this->normalizeChoices($request);
 
         DB::table('questions')->where('id', $question->id)->update([
-            'question_text' => $request->input('question_text'),
+            'question_text' => $request->input('prompt'),
             'updated_at'    => now(),
         ]);
 
-        // Clear correctness on all existing choices first, so exactly one ends up correct.
-        // Rows are UPDATED in place (never deleted) to preserve past attempt_answers references.
-        DB::table('question_choices')->where('question_id', $question->id)->update(['is_correct' => false]);
+        // Get existing choices to update in-place or add new
+        $existingChoices = DB::table('question_choices')
+            ->where('question_id', $question->id)
+            ->orderBy('id')
+            ->get();
 
+        $index = 0;
         foreach ($choices as $choice) {
-            if ($choice['id'] !== null) {
-                // Guard: only update choices that actually belong to this question.
+            if (isset($existingChoices[$index])) {
                 DB::table('question_choices')
-                    ->where('id', $choice['id'])
-                    ->where('question_id', $question->id)
+                    ->where('id', $existingChoices[$index]->id)
                     ->update([
                         'choice_text' => $choice['text'],
                         'is_correct'  => $choice['is_correct'],
@@ -93,6 +150,19 @@ class QuestionController extends Controller
                     'updated_at'  => now(),
                 ]);
             }
+            $index++;
+        }
+
+        // Delete any extra choices
+        for ($i = $index; $i < count($existingChoices); $i++) {
+            DB::table('question_choices')
+                ->where('id', $existingChoices[$i]->id)
+                ->delete();
+        }
+
+        $redirectTo = $request->input('redirect_to');
+        if ($redirectTo) {
+            return redirect($redirectTo)->with('status', 'Question updated.');
         }
 
         return redirect()->route('subject.viewSubject', $question->subject_id)
@@ -123,20 +193,20 @@ class QuestionController extends Controller
      */
     private function normalizeChoices(Request $request): array
     {
-        $ids   = $request->input('choice_ids', []);
-        $texts = $request->input('choice_texts', []);
-        $correct = $request->input('correct'); // slot index of the correct choice
+        $texts = $request->input('choices', []);
+        $correct = $request->input('correct_choice');
 
         $result = [];
-        foreach ($texts as $index => $text) {
-            $text = trim((string) $text);
+        foreach (self::CHOICE_LETTERS as $letter) {
+            $text = trim((string) ($texts[$letter] ?? ''));
             if ($text === '') {
-                continue; // blank slots are ignored
+                continue;
             }
+
             $result[] = [
-                'id'         => isset($ids[$index]) && $ids[$index] !== '' ? (int) $ids[$index] : null,
-                'text'       => $text,
-                'is_correct' => (string) $correct === (string) $index,
+                'id' => null,
+                'text' => $text,
+                'is_correct' => (string) $correct === (string) $letter,
             ];
         }
 
