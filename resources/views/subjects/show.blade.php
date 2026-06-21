@@ -1,91 +1,293 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $subject->name }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <div class="container py-5" style="max-width: 860px;">
-        <p class="mb-2"><a href="{{ route('creator.dashboard') }}">&larr; Back to dashboard</a></p>
+{{-- resources/views/subjects/show.blade.php
+     Route: GET /subjects/{subject}  ->  subject.viewSubject
+     Expected data:
+       - $subject     The subject (id, name, code, description, access_code, student_count)
+       - $stats       ['question_count' => .., 'exam_count' => .., 'student_count' => ..]
+       - $exams       Collection of exams in this subject (title, meta, datetime, question_count, status)
+       - $questions   (optional) recent questions for the Question Bank tab preview
+--}}
+@extends('layouts.faculty')
 
-        <div class="d-flex justify-content-between align-items-start mb-3">
-            <div>
-                <h1 class="h3 mb-1">{{ $subject->name }}</h1>
-                <p class="text-muted mb-1">{{ $subject->description ?? 'No description.' }}</p>
-                <span class="badge bg-dark fs-6 font-monospace">{{ $subject->class_code }}</span>
-            </div>
+@section('title', $subject->name ?? 'Class')
+
+@section('content')
+    @php
+        $subjectId = $subject->id ?? 1;
+        $subjectName = $subject->name ?? 'Advanced Algorithms';
+    @endphp
+    
+    {{-- Toast notification --}}
+    <div id="copy-toast" style="
+        position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);
+        background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:8px;
+        font-size:14px;font-weight:500;letter-spacing:.01em;
+        box-shadow:0 4px 16px rgba(0,0,0,.22);
+        opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+        z-index:9999;white-space:nowrap;">
+        Class Code Copied
+    </div>
+
+    <div class="breadcrumb">
+        <a href="{{ route('subject.viewAllSubjects') }}">Classes</a> &gt; <span class="breadcrumb__current">{{ $subjectName }}</span>
+    </div>
+
+    <div class="page-head">
+        <div>
+            <h1>{{ $subjectName }}</h1>
+            <p class="page-head__subtitle" style="max-width:560px;">
+                {{ $subject->description ?? 'A comprehensive study of graph theory, dynamic programming, and complexity analysis for high-performance computing architectures.' }}
+            </p>
         </div>
-
-        @if (session('status'))
-            <div class="alert alert-success">{{ session('status') }}</div>
-        @endif
-
-        {{-- Question bank (FR-2.2) --}}
-        <div class="card shadow-sm mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <strong>Question Bank</strong>
-                <a href="{{ route('question.viewCreateQuestion', $subject->id) }}" class="btn btn-sm btn-primary">Add Question</a>
+        <div class="flex items-center gap-10">
+            <div class="access-code-box">
+                <div><span class="label">Class Code: </span><span class="code">{{ $subject->class_code ?? 'XJ29KP' }}</span></div>
+                <button type="button" class="copy-btn" title="Copy code" data-code="{{ $subject->class_code ?? '' }}" onclick="event.preventDefault();copyClassCode(this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
             </div>
-            <div class="card-body">
-                @if ($questions->isEmpty())
-                    <p class="text-muted mb-0">No questions yet.</p>
-                @else
-                    <ul class="list-group">
-                        @foreach ($questions as $question)
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span>{{ $question->question_text }}
-                                    <span class="text-muted small">({{ $question->choice_count }} choices)</span>
-                                </span>
-                                <span class="d-flex gap-2">
-                                    <a href="{{ route('question.viewEditQuestion', $question->id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
-                                    <form method="POST" action="{{ route('question.submitDeleteQuestion', $question->id) }}"
-                                          onsubmit="return confirm('Delete this question?');">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                                    </form>
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        </div>
-
-        {{-- Exams (FR-2.3) --}}
-        <div class="card shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <strong>Exams</strong>
-                <a href="{{ route('exam.viewCreateExam', $subject->id) }}" class="btn btn-sm btn-primary">Create Exam</a>
-            </div>
-            <div class="card-body">
-                @if ($exams->isEmpty())
-                    <p class="text-muted mb-0">No exams yet.</p>
-                @else
-                    <ul class="list-group">
-                        @foreach ($exams as $exam)
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span>
-                                    {{ $exam->title }}
-                                    <span class="text-muted small">
-                                        ({{ $exam->question_count }} questions · {{ $exam->duration_minutes }} min)
-                                    </span>
-                                    @php
-                                        $badge = ['draft' => 'secondary', 'scheduled' => 'info', 'active' => 'success', 'closed' => 'dark'][$exam->display_status] ?? 'secondary';
-                                    @endphp
-                                    <span class="badge bg-{{ $badge }} ms-1">{{ ucfirst($exam->display_status) }}</span>
-                                </span>
-                                <span class="d-flex gap-2">
-                                    <a href="{{ route('exam.viewPreviewExam', $exam->id) }}" class="btn btn-sm btn-outline-secondary">Preview</a>
-                                    <a href="{{ route('exam.viewExamResults', $exam->id) }}" class="btn btn-sm btn-outline-primary">Results</a>
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
+            <a href="{{ route('subject.viewEditSubject', $subjectId) }}" class="btn btn-primary">Edit Class</a>
         </div>
     </div>
-</body>
-</html>
+
+    <div class="stat-row mb-24">
+        <div class="stat-tile">
+            <div class="stat-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12h6"/><path d="M9 16h6"/><path d="M9 8h1"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg></div>
+            <div><div class="stat-tile__value">{{ $stats['question_count'] ?? 121 }}</div><div class="stat-tile__label">Questions in the Bank</div></div>
+        </div>
+        <div class="stat-tile">
+            <div class="stat-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div><div class="stat-tile__value">{{ $stats['exam_count'] ?? 8 }}</div><div class="stat-tile__label">Total Exams</div></div>
+        </div>
+        <div class="stat-tile">
+            <div class="stat-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div><div class="stat-tile__value">{{ $stats['student_count'] ?? 24 }}</div><div class="stat-tile__label">Total Students</div></div>
+        </div>
+    </div>
+
+    <div class="section-tabs" id="subjectTabs">
+        <a href="#" data-tab="questionbank" class="is-active">Question Bank</a>
+        <a href="#" data-tab="exams" class="">Exams</a>
+        <a href="#" data-tab="results" class="">Results</a>
+    </div>
+
+    {{-- ===== Exams tab ===== --}}
+    <section data-panel="exams" style="display:none;">
+        <div class="card card-pad">
+            <div class="flex items-center justify-between mb-16" style="flex-wrap:wrap;gap:12px;">
+                <h3 style="font-size:17px;">Exam Management</h3>
+                <div class="tabbar">
+                    <button type="button" class="is-active" data-filter="all">All</button>
+                    <button type="button" data-filter="active">Active</button>
+                    <button type="button" data-filter="scheduled">Scheduled</button>
+                    <button type="button" data-filter="closed">Closed</button>
+                    <button type="button" data-filter="draft">Drafts</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Exam Title</th><th>Date &amp; Time</th><th>Questions</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse(($exams ?? []) as $exam)
+                            <tr data-status="{{ $exam->display_status }}">
+                                <td><a href="{{ route('exam.viewPreviewExam', $exam->id) }}" class="cell-title">{{ $exam->title }}</a><div class="cell-sub">{{ $exam->meta }}</div></td>
+                                <td>{{ $exam->datetime }}</td>
+                                <td>{{ $exam->question_count }} Questions</td>
+                                <td><span class="badge badge--{{ $exam->display_status }}"><span class="dot"></span>{{ ucfirst($exam->display_status) }}</span></td>
+                                <td>
+                                    <div class="flex gap-8">
+                                        <a href="{{ route('exam.viewEditExam', $exam->id) }}" class="icon-action" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+                                        <a href="{{ route('exam.viewExamResults', $exam->id) }}" class="icon-action" title="Results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 13l4-4 3 3 5-6"/></svg></a>
+                                        <form method="POST" action="{{ route('exam.submitDeleteExam', $exam->id) }}" onsubmit="return confirm('Are you sure you want to delete this exam?');" style="margin:0;">
+                                            @csrf
+                                            <button type="submit" class="icon-action" title="Delete" style="border-color:#f1c3c1;color:#c0463f;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:4px;">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr data-status="active">
+                                <td colspan="5" style="text-align:center;padding:24px;color:var(--ink-500);">No exams created for this class yet.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex items-center justify-between mt-16">
+                <span class="text-xs text-faint">Showing 1-3 of {{ $stats['exam_count'] ?? 8 }} exams</span>
+                <div class="flex gap-8">
+                    <button type="button" class="icon-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+                    <button type="button" class="icon-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center mt-20">
+            <a href="{{ route('subject.viewEnrolledStudents', $subjectId) }}" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                View Enrolled Students
+            </a>
+            <a href="{{ route('exam.viewCreateExam', $subjectId) }}" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Create Exam
+            </a>
+        </div>
+    </section>
+
+    {{-- ===== Question Bank tab ===== --}}
+    <section data-panel="questionbank">
+        <div class="card card-pad">
+            <div class="flex items-center justify-between mb-16">
+                <div>
+                    <h3 style="font-size:17px;">Question Bank</h3>
+                    <p class="text-faint text-sm">{{ $stats['question_count'] ?? 121 }} questions saved for {{ $subjectName }}.</p>
+                </div>
+                <a href="{{ route('question.viewQuestionBank', $subjectId) }}" class="btn btn-primary">Open Question Bank</a>
+            </div>
+            <div class="question-grid">
+                @forelse(($questions ?? []) as $q)
+                    <div class="bank-tile">
+                        <div class="flex justify-between items-start mb-8" style="gap:12px;">
+                            <p class="bank-tile__q" style="margin:0;flex:1;">{{ $q->prompt }}</p>
+                            <div class="flex gap-6">
+                                <a href="{{ route('question.viewEditQuestion', $q->id) }}" class="icon-action" title="Edit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                </a>
+                                <form method="POST" action="{{ route('question.submitDeleteQuestion', $q->id) }}" onsubmit="return confirm('Delete this question?');" style="margin:0;">
+                                    @csrf
+                                    <button type="submit" class="icon-action" title="Delete" style="border-color:#f1c3c1;color:#c0463f;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:4px;">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: var(--ink-500);">
+                        No questions in the bank for this class yet.
+                    </div>
+                @endforelse
+            </div>
+        </div>
+        <div class="flex justify-between items-center mt-20">
+            <a href="{{ route('subject.viewEnrolledStudents', $subjectId) }}" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                View Enrolled Students
+            </a>
+        </div>
+    </section>
+
+    {{-- ===== Results tab ===== --}}
+    <section data-panel="results" style="display:none;">
+        <div class="card card-pad">
+            <h3 class="mb-16" style="font-size:17px;">Results by Exam</h3>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Exam Title</th><th>Status</th><th>Average Score</th><th></th></tr></thead>
+                    <tbody>
+                        @forelse(($exams ?? []) as $exam)
+                            <tr>
+                                <td class="cell-title">{{ $exam->title }}</td>
+                                <td><span class="badge badge--{{ $exam->display_status }}"><span class="dot"></span>{{ ucfirst($exam->display_status) }}</span></td>
+                                <td>{{ $exam->average_score ?? '—' }}</td>
+                                <td><a href="{{ route('exam.viewExamResults', $exam->id) }}" class="btn btn-outline btn-sm">View Results</a></td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 24px; color: var(--ink-500);">
+                                    No exams have been created for this class yet.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="flex justify-between items-center mt-20">
+            <a href="{{ route('subject.viewEnrolledStudents', $subjectId) }}" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                View Enrolled Students
+            </a>
+        </div>
+    </section>
+
+    {{-- Toast notification --}}
+    <div id="copy-toast" style="
+        position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);
+        background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:8px;
+        font-size:14px;font-weight:500;letter-spacing:.01em;
+        box-shadow:0 4px 16px rgba(0,0,0,.22);
+        opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+        z-index:9999;white-space:nowrap;">
+        Class Code Copied
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        } else {
+            // Fallback for non-HTTPS / HTTP
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            return new Promise((res, rej) => {
+                document.execCommand('copy') ? res() : rej();
+                textArea.remove();
+            });
+        }
+    }
+
+    function copyClassCode(btn) {
+        const code = btn.dataset.code;
+        if (!code) return;
+        copyTextToClipboard(code).then(() => {
+            const toast = document.getElementById('copy-toast');
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(16px)';
+            }, 2000);
+        });
+    }
+
+    // Tab switching
+    document.querySelectorAll('#subjectTabs a').forEach(tab => {
+        tab.addEventListener('click', e => {
+            e.preventDefault();
+            document.querySelectorAll('#subjectTabs a').forEach(t => t.classList.remove('is-active'));
+            tab.classList.add('is-active');
+            const target = tab.dataset.tab;
+            document.querySelectorAll('[data-panel]').forEach(p => {
+                p.style.display = (p.dataset.panel === target) ? '' : 'none';
+            });
+        });
+    });
+
+    // Exam status filter chips
+    document.querySelectorAll('.tabbar [data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tabbar [data-filter]').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            const filter = btn.dataset.filter;
+            document.querySelectorAll('[data-panel="exams"] tbody tr').forEach(row => {
+                row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+            });
+        });
+    });
+</script>
+@endpush

@@ -1,54 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Edit Question</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <div class="container py-5" style="max-width: 640px;">
-        <p class="mb-2"><a href="{{ route('subject.viewSubject', $question->subject_id) }}">&larr; Back to subject</a></p>
-        <h1 class="h3 mb-4">Edit Question</h1>
+{{-- resources/views/questions/edit.blade.php
+     Route: GET /questions/{question}/edit  ->  question.viewEditQuestion
+     Submits to: POST /questions/{question}  ->  question.submitEditQuestion
+     Same UI as questions/create.blade.php, pre-filled with the question's existing data.
+     Expected data:
+       - $question   (id, subject_id, prompt, choices{A:..,B:..,C:..,D:..}, correct_choice)
+--}}
+@extends('layouts.faculty')
 
-        @error('choices') <div class="alert alert-danger">{{ $message }}</div> @enderror
+@section('title', 'Edit Question')
 
-        <form method="POST" action="{{ route('question.submitEditQuestion', $question->id) }}" class="card card-body shadow-sm">
+@section('content')
+    @php $subjectId = $question->subject_id ?? 1; @endphp
+
+    <div class="breadcrumb">
+        <a href="{{ route('subject.viewSubject', $subjectId) }}">{{ $question->subject_name ?? 'Advanced Algorithm' }}</a> &gt;
+        <a href="{{ route('question.viewQuestionBank', $subjectId) }}">Question Bank</a> &gt;
+        <span class="breadcrumb__current">Edit Question</span>
+    </div>
+
+    <div class="page-head">
+        <div>
+            <h1>Edit Question</h1>
+            <p class="page-head__subtitle">Changes apply everywhere this question is used.</p>
+        </div>
+    </div>
+
+    <div class="card card-pad" style="max-width:720px;">
+        {{-- Note: the delete action below is a separate <form> rendered outside this one,
+             since HTML does not allow forms to be nested. Its button stays visually
+             grouped with Cancel/Save via the .form-actions.split wrapper. --}}
+        <form id="editQuestionForm" method="POST" action="{{ route('question.submitEditQuestion', $question->id ?? 1) }}">
             @csrf
 
-            <div class="mb-3">
-                <label for="question_text" class="form-label">Question</label>
-                <textarea id="question_text" name="question_text" rows="2"
-                          class="form-control @error('question_text') is-invalid @enderror" required>{{ old('question_text', $question->question_text) }}</textarea>
-                @error('question_text') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            <div class="field">
+                <label for="prompt">Question</label>
+                <textarea id="prompt" name="prompt" rows="3" required>{{ old('prompt', $question->prompt ?? 'What is the average-case time complexity of the Merge Sort algorithm?') }}</textarea>
             </div>
 
-            <label class="form-label">Choices <span class="text-muted">(at least two; select the correct one)</span></label>
-
-            {{-- Existing choices: keep their ids so rows are updated in place --}}
-            @foreach ($choices as $i => $choice)
-                <div class="input-group mb-2">
-                    <div class="input-group-text">
-                        <input type="radio" name="correct" value="{{ $i }}" {{ $choice->is_correct ? 'checked' : '' }}>
-                    </div>
-                    <input type="hidden" name="choice_ids[{{ $i }}]" value="{{ $choice->id }}">
-                    <input type="text" name="choice_texts[{{ $i }}]" value="{{ $choice->choice_text }}" class="form-control">
+            <div class="field" style="margin-bottom:0;">
+                <label>Choices</label>
+                <div class="flex-col gap-10">
+                    @php
+                        $existingChoices = $question->choices ?? ['A' => 'O(n log n)', 'B' => 'O(n²)', 'C' => 'O(log n)', 'D' => 'O(n)'];
+                        $existingCorrect = $question->correct_choice ?? 'B';
+                    @endphp
+                    @foreach(['A', 'B', 'C', 'D'] as $letter)
+                        <div class="choice-option" style="cursor:default;">
+                            <span class="letter">{{ $letter }}</span>
+                            <input type="text" name="choices[{{ $letter }}]" value="{{ old('choices.'.$letter, $existingChoices[$letter] ?? '') }}"
+                                   style="border:none;padding:0;box-shadow:none;flex:1;" required>
+                            <label class="flex items-center gap-6 text-xs text-faint" style="cursor:pointer;white-space:nowrap;">
+                                <input type="radio" name="correct_choice" value="{{ $letter }}" {{ old('correct_choice', $existingCorrect) === $letter ? 'checked' : '' }} required>
+                                Correct
+                            </label>
+                        </div>
+                    @endforeach
                 </div>
-            @endforeach
-
-            {{-- Two blank slots for adding new choices --}}
-            @for ($j = count($choices); $j < count($choices) + 2; $j++)
-                <div class="input-group mb-2">
-                    <div class="input-group-text">
-                        <input type="radio" name="correct" value="{{ $j }}">
-                    </div>
-                    <input type="hidden" name="choice_ids[{{ $j }}]" value="">
-                    <input type="text" name="choice_texts[{{ $j }}]" value="" class="form-control" placeholder="New choice (optional)">
-                </div>
-            @endfor
-
-            <button type="submit" class="btn btn-primary w-100 mt-2">Update Question</button>
+                <p class="hint mt-8">Select the radio button next to the correct answer.</p>
+            </div>
         </form>
+
+        <div class="form-actions split">
+            <form method="POST" action="{{ route('question.submitDeleteQuestion', $question->id ?? 1) }}" onsubmit="return confirm('Delete this question? This cannot be undone.');">
+                @csrf
+                <button type="submit" class="btn btn-danger">Delete Question</button>
+            </form>
+            <div class="flex gap-10">
+                <a href="{{ route('question.viewQuestionBank', $subjectId) }}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" form="editQuestionForm" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
     </div>
-</body>
-</html>
+@endsection
