@@ -3,47 +3,165 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Log In</title>
+    <title>Sign In — Examora</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #002045;
+            --teal: #0b6876;
+            --teal-deep: #2a7b87;
+            --teal-deep-hover: #1f5e68;
+            --card-bg: #f0fcff;
+            --border-soft: #c4c6cf;
+            --text-gray: #6f747a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .examora-card {
+            background-color: var(--card-bg);
+            border: 1px solid #d9eef2;
+            border-radius: 1rem;
+            padding: 2.75rem 2.5rem;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .examora-card h1 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--navy);
+            margin-bottom: 0.25rem;
+        }
+
+        .examora-card h1 .accent {
+            color: var(--teal);
+        }
+
+        .examora-card .subtitle {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .examora-card label {
+            font-weight: 600;
+            color: var(--navy);
+            font-size: 0.95rem;
+        }
+
+        .examora-card .form-control {
+            border: 1px solid var(--border-soft);
+            border-radius: 0.5rem;
+            padding: 0.65rem 0.9rem;
+            background-color: #fff;
+        }
+
+        .examora-card .form-control:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 0.2rem rgba(11, 104, 118, 0.15);
+        }
+
+        .forgot-link {
+            color: var(--teal-deep);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .forgot-link:hover {
+            color: var(--navy);
+        }
+
+        .form-check-label {
+            color: var(--navy);
+            font-weight: 500;
+            font-size: 0.92rem;
+        }
+
+        .btn-examora-signin {
+            background-color: var(--teal-deep);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            padding: 0.7rem;
+            border-radius: 0.5rem;
+        }
+
+        .btn-examora-signin:hover {
+            background-color: var(--teal-deep-hover);
+            color: #fff;
+        }
+
+        .examora-footer-link {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .examora-footer-link a {
+            color: var(--teal-deep);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .examora-footer-link a:hover {
+            color: var(--navy);
+        }
+    </style>
 </head>
-<body class="bg-light">
-    <div class="container py-5" style="max-width: 420px;">
-        <h1 class="h3 mb-4 text-center">Log in</h1>
+<body>
+    <div class="container py-5">
+        <div class="d-flex justify-content-center">
+            <div class="examora-card">
+                <h1>Welcome to <span class="accent">Examora</span>!</h1>
+                <p class="subtitle">Enter your credentials to access your dashboard.</p>
 
-        @if (session('status'))
-            <div class="alert alert-success">{{ session('status') }}</div>
-        @endif
+                @if (session('status'))
+                    <div class="alert alert-success">{{ session('status') }}</div>
+                @endif
 
-        {{-- Placeholder login form. Final shared landing/login UI is owned by the frontend developer. --}}
-        <form method="POST" action="{{ route('login.submitLogin') }}" class="card card-body shadow-sm">
-            @csrf
+                <form method="POST" action="{{ route('login.submitLogin') }}">
+                    @csrf
 
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}"
-                       class="form-control @error('email') is-invalid @enderror" required autofocus>
-                {{-- Carries the generic "credentials do not match" message on failure --}}
-                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}"
+                               class="form-control @error('email') is-invalid @enderror"
+                               placeholder="yourname@iskolarngbayan.pup.edu.ph" required autofocus>
+                        @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label for="password" class="form-label mb-0">Password</label>
+                            <a href="#" class="forgot-link">Forgot?</a>
+                        </div>
+                        <input type="password" id="password" name="password"
+                               class="form-control @error('password') is-invalid @enderror" required>
+                        @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input type="checkbox" id="remember" name="remember" class="form-check-input" value="1">
+                        <label for="remember" class="form-check-label">Remember this device</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-examora-signin w-100">Sign In</button>
+                </form>
+
+                <p class="text-center examora-footer-link mt-4 mb-0">
+                    New to Examora? <a href="{{ route('registration.viewRegistration') }}">Join the classroom</a>
+                </p>
             </div>
-
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" id="password" name="password"
-                       class="form-control @error('password') is-invalid @enderror" required>
-                @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="mb-3 form-check">
-                <input type="checkbox" id="remember" name="remember" class="form-check-input" value="1">
-                <label for="remember" class="form-check-label">Remember me</label>
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100">Log In</button>
-        </form>
-
-        <p class="text-center mt-3 mb-0">
-            Don't have an account? <a href="{{ route('registration.viewRegistration') }}">Sign up</a>
-        </p>
+        </div>
     </div>
 </body>
 </html>

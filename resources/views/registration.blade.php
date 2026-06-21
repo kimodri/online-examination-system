@@ -3,67 +3,183 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Register</title>
+    <title>Create your account — Examora</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #002045;
+            --teal: #0b6876;
+            --teal-deep: #2a7b87;
+            --teal-deep-hover: #1f5e68;
+            --card-bg: #f0fcff;
+            --border-soft: #c4c6cf;
+            --text-gray: #6f747a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .examora-card {
+            background-color: var(--card-bg);
+            border: 1px solid #d9eef2;
+            border-radius: 1rem;
+            padding: 2.75rem 2.5rem;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .examora-card h1 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--navy);
+            margin-bottom: 0.25rem;
+        }
+
+        .examora-card h1 .accent {
+            color: var(--teal);
+        }
+
+        .examora-card .subtitle {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background-color: #dceaee;
+            color: var(--teal-deep);
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .examora-card label {
+            font-weight: 600;
+            color: var(--navy);
+            font-size: 0.95rem;
+        }
+
+        .examora-card .form-control,
+        .examora-card .form-select {
+            border: 1px solid var(--border-soft);
+            border-radius: 0.5rem;
+            padding: 0.65rem 0.9rem;
+            background-color: #fff;
+        }
+
+        .examora-card .form-control:focus,
+        .examora-card .form-select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 0.2rem rgba(11, 104, 118, 0.15);
+        }
+
+        .form-text {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+        }
+
+        .btn-examora-signup {
+            background-color: var(--teal-deep);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            padding: 0.7rem;
+            border-radius: 0.5rem;
+        }
+
+        .btn-examora-signup:hover {
+            background-color: var(--teal-deep-hover);
+            color: #fff;
+        }
+
+        .examora-footer-link {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .examora-footer-link a {
+            color: var(--teal-deep);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .examora-footer-link a:hover {
+            color: var(--navy);
+        }
+    </style>
 </head>
-<body class="bg-light">
-    <div class="container py-5" style="max-width: 480px;">
-        <h1 class="h3 mb-4 text-center">Create your account</h1>
+<body>
+    @php($role = $role ?? request('role'))
+    <div class="container py-5">
+        <div class="d-flex justify-content-center">
+            <div class="examora-card">
+                <h1>Create your <span class="accent">Examora</span> account</h1>
+                <p class="subtitle">
+                    Set up your account to start building or joining classes and taking exams.
+                </p>
 
-        {{-- Placeholder registration form. Final shared landing/registration UI is owned by the frontend developer. --}}
-        <form method="POST" action="{{ route('registration.submitRegistration') }}" class="card card-body shadow-sm">
-            @csrf
+                <form method="POST" action="{{ route('registration.submitRegistration') }}">
+                    @csrf
 
-            <div class="mb-3">
-                <label for="name" class="form-label">Full name</label>
-                <input type="text" id="name" name="name" value="{{ old('name') }}"
-                       class="form-control @error('name') is-invalid @enderror" required>
-                @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <div class="mb-3">
+                        <label for="role" class="form-label">I am a</label>
+                        <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
+                            <option value="" disabled {{ !$role ? 'selected' : '' }}>Select your role...</option>
+                            <option value="creator" {{ $role === 'creator' ? 'selected' : '' }}>Faculty (Creator)</option>
+                            <option value="taker" {{ $role === 'taker' ? 'selected' : '' }}>Student (Taker)</option>
+                        </select>
+                        @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full name</label>
+                        <input type="text" id="name" name="name" value="{{ old('name') }}"
+                               class="form-control @error('name') is-invalid @enderror" required autofocus>
+                        @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}"
+                               class="form-control @error('email') is-invalid @enderror"
+                               placeholder="juan@iskolarngbayan.pup.edu.ph" required>
+                        @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="password"
+                               class="form-control @error('password') is-invalid @enderror" required>
+                        @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="form-text">Minimum 8 characters.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password_confirmation" class="form-label">Confirm password</label>
+                        <input type="password" id="password_confirmation" name="password_confirmation"
+                               class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-examora-signup w-100">Sign Up</button>
+                </form>
+
+                <p class="text-center examora-footer-link mt-4 mb-0">
+                    Already have an account? <a href="{{ route('login.viewLogin') }}">Log in</a>
+                </p>
             </div>
-
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}"
-                       class="form-control @error('email') is-invalid @enderror"
-                       placeholder="juan@iskolarngbayan.pup.edu.ph" required>
-                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" id="password" name="password"
-                       class="form-control @error('password') is-invalid @enderror" required>
-                @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                <div class="form-text">Minimum 8 characters.</div>
-            </div>
-
-            <div class="mb-3">
-                <label for="password_confirmation" class="form-label">Confirm password</label>
-                <input type="password" id="password_confirmation" name="password_confirmation"
-                       class="form-control" required>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label d-block">I am a...</label>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="role" id="role_taker"
-                           value="taker" {{ old('role', 'taker') === 'taker' ? 'checked' : '' }}>
-                    <label class="form-check-label" for="role_taker">Taker (Student)</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="role" id="role_creator"
-                           value="creator" {{ old('role') === 'creator' ? 'checked' : '' }}>
-                    <label class="form-check-label" for="role_creator">Creator (Faculty)</label>
-                </div>
-                @error('role') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100">Sign Up</button>
-        </form>
-
-        <p class="text-center mt-3 mb-0">
-            Already have an account? <a href="{{ route('login.viewLogin') }}">Log in</a>
-        </p>
+        </div>
     </div>
 </body>
 </html>
