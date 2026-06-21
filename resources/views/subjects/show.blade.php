@@ -1,15 +1,38 @@
-{{-- resources/views/subjects/show.blade.php
-     Route: GET /subjects/{subject}  ->  subject.viewSubject
-     Expected data:
-       - $subject     The subject (id, name, code, description, access_code, student_count)
-       - $stats       ['question_count' => .., 'exam_count' => .., 'student_count' => ..]
-       - $exams       Collection of exams in this subject (title, meta, datetime, question_count, status)
-       - $questions   (optional) recent questions for the Question Bank tab preview
---}}
 @extends('layouts.faculty')
+@push('styles')
+    <style>
+        .fab-create-exam {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--teal-700);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-pop);
+            z-index: 999;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .fab-create-exam:hover {
+            background-color: var(--teal-800);
+            transform: scale(1.08);
+            color: #ffffff;
+        }
+        .fab-create-exam:active {
+            transform: scale(0.95);
+        }
+        .fab-create-exam svg {
+            width: 24px;
+            height: 24px;
+        }
+    </style>
+@endpush
 
 @section('title', $subject->name ?? 'Class')
-
 @section('content')
     @php
         $subjectId = $subject->id ?? 1;
@@ -70,7 +93,7 @@
         <a href="#" data-tab="results" class="">Results</a>
     </div>
 
-    {{-- ===== Exams tab ===== --}}
+    {{-- Exams tab --}}
     <section data-panel="exams" style="display:none;">
         <div class="card card-pad">
             <div class="flex items-center justify-between mb-16" style="flex-wrap:wrap;gap:12px;">
@@ -139,7 +162,7 @@
         </div>
     </section>
 
-    {{-- ===== Question Bank tab ===== --}}
+    {{-- Question Bank tab --}}
     <section data-panel="questionbank">
         <div class="card card-pad">
             <div class="flex items-center justify-between mb-16">
@@ -182,7 +205,7 @@
         </div>
     </section>
 
-    {{-- ===== Results tab ===== --}}
+    {{-- Results tab --}}
     <section data-panel="results" style="display:none;">
         <div class="card card-pad">
             <h3 class="mb-16" style="font-size:17px;">Results by Exam</h3>
@@ -226,6 +249,14 @@
         z-index:9999;white-space:nowrap;">
         Class Code Copied
     </div>
+
+    {{-- Floating Action Button to Create Exam --}}
+    <a href="{{ route('exam.viewCreateExam', $subjectId) }}" class="fab-create-exam" title="Create Exam">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+    </a>
 @endsection
 
 @push('scripts')

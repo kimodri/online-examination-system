@@ -1,17 +1,5 @@
-{{-- resources/views/exams/results.blade.php
-     Route: GET /exams/{exam}/results  ->  exam.viewExamResults
-     No wireframe was provided; built from the listed components:
-     Average Score, Highest Score, Lowest Score, Student List, Question Breakdown.
-     Expected data:
-       - $exam            (id, title, subject_id, subject_name, status)
-       - $summary         ['average' => .., 'highest' => .., 'lowest' => .., 'submissions' => .., 'total_students' => ..]
-       - $studentResults   Collection (name, email, score, percentage, status: pass/fail, submitted_at)
-       - $questionBreakdown Collection (prompt, correct_count, total_count, percent_correct)
---}}
 @extends('layouts.faculty')
-
 @section('title', 'Exam Results')
-
 @section('content')
     @php
         $subjectId = $exam->subject_id ?? 1;
@@ -64,10 +52,10 @@
         <div class="card">
             <div class="flex items-center justify-between" style="padding:18px 20px 0;">
                 <h3 style="font-size:16px;">Student Results</h3>
-                <button type="button" class="btn btn-outline btn-sm">
+                <a href="{{ route('exam.results.export', $exam->id) }}" class="btn btn-outline btn-sm">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Export
-                </button>
+                </a>
             </div>
             <div class="table-wrap">
                 <table class="data-table">
@@ -85,7 +73,7 @@
                                 <td>{{ $result->percentage }}%</td>
                                 <td><span class="badge {{ $result->status === 'pass' ? 'badge--active' : 'badge--fail' }}"><span class="dot"></span>{{ ucfirst($result->status) }}</span></td>
                                 <td class="text-faint">{{ $result->submitted_at }}</td>
-                                <td><a href="#" class="btn btn-outline btn-sm">View</a></td>
+                                <td><a href="{{ route('exam.attempts.review', $result->attempt_id) }}" class="btn btn-outline btn-sm">View</a></td>
                             </tr>
                         @empty
                             <tr>

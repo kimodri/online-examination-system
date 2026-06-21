@@ -1,16 +1,34 @@
-{{-- resources/views/exams/create.blade.php
-     Route: GET /subjects/{subject}/exams/create  ->  exam.viewCreateExam
-     Submits to: POST /subjects/{subject}/exams    ->  exam.submitCreateExam
-     Expected data:
-       - $subject     The parent subject (id, name)
-       - $exam        (optional) existing exam being edited (title, starts_at, ends_at, duration, instructions)
-       - $questions   Collection of questions already added to this exam (prompt, choices[], correct_choice, id)
---}}
 @extends('layouts.faculty')
-
 @section('title', 'Exam Builder')
-
 @section('content')
+    @push('styles')
+    <style>
+        .exam-meta-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 160px;
+            gap: 18px;
+        }
+        .exam-meta-row .field:nth-child(3) {
+            max-width: 180px;
+        }
+        @media (max-width: 1250px) {
+            .exam-meta-row {
+                grid-template-columns: 1fr 1fr;
+            }
+            .exam-meta-row .field:nth-child(3) {
+                grid-column: span 2;
+            }
+        }
+        @media (max-width: 768px) {
+            .exam-meta-row {
+                grid-template-columns: 1fr;
+            }
+            .exam-meta-row .field:nth-child(3) {
+                grid-column: span 1;
+            }
+        }
+    </style>
+    @endpush
     @php
         $subjectId = $subject->id ?? 1;
         $subjectName = $subject->name ?? 'Advanced Algorithm';
@@ -22,45 +40,45 @@
         <span class="breadcrumb__current">{{ isset($exam) ? 'Edit Exam' : 'Create New Exam' }}</span>
     </div>
 
-    <form method="POST" action="{{ isset($exam) ? route('exam.submitEditExam', $exam->id) : route('exam.submitCreateExam', $subjectId) }}">
+    <form id="exam-builder-form" method="POST" action="{{ isset($exam) ? route('exam.submitEditExam', $exam->id) : route('exam.submitCreateExam', $subjectId) }}">
         @csrf
 
         <div class="page-head">
             <div style="flex:1;">
-                <input type="text" name="title" value="{{ $exam->title ?? old('title') }}"
+                <input type="text" name="title" value="{{ old('title', request('title', $exam->title ?? '')) }}"
                        placeholder="Untitled Exam"
                        style="border:none;background:transparent;font-size:26px;font-weight:800;color:var(--ink-900);padding:0;width:100%;">
             </div>
-            <button type="button" class="btn btn-primary" data-url="{{ route('question.viewCreateQuestion', $subjectId) }}" onclick="window.location=this.dataset.url">
+            <button type="button" class="btn btn-primary" id="add-new-question-btn" data-url="{{ route('question.viewCreateQuestion', $subjectId) }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Add New Question
             </button>
         </div>
 
         <div class="card card-pad mb-20">
-            <div class="field-row" style="grid-template-columns: 1fr 1fr 160px;">
+            <div class="field-row exam-meta-row">
                 <div class="field">
                     <label>Starting Date &amp; Time</label>
                     <div class="flex gap-8">
-                        <input type="date" name="starts_date" value="{{ $exam->starts_date ?? old('starts_date') }}">
-                        <input type="time" name="starts_time" value="{{ $exam->starts_time ?? old('starts_time') }}">
+                        <input type="date" name="starts_date" value="{{ old('starts_date', request('starts_date', $exam->starts_date ?? '')) }}">
+                        <input type="time" name="starts_time" value="{{ old('starts_time', request('starts_time', $exam->starts_time ?? '')) }}">
                     </div>
                 </div>
                 <div class="field">
                     <label>End Date &amp; Time</label>
                     <div class="flex gap-8">
-                        <input type="date" name="ends_date" value="{{ $exam->ends_date ?? old('ends_date') }}">
-                        <input type="time" name="ends_time" value="{{ $exam->ends_time ?? old('ends_time') }}">
+                        <input type="date" name="ends_date" value="{{ old('ends_date', request('ends_date', $exam->ends_date ?? '')) }}">
+                        <input type="time" name="ends_time" value="{{ old('ends_time', request('ends_time', $exam->ends_time ?? '')) }}">
                     </div>
                 </div>
                 <div class="field">
                     <label>Duration (minutes)</label>
-                    <input type="number" name="duration" min="1" value="{{ $exam->duration ?? old('duration', 60) }}">
+                    <input type="number" name="duration" min="1" value="{{ old('duration', request('duration', $exam->duration ?? 60)) }}">
                 </div>
             </div>
             <div class="field" style="margin-bottom:0; margin-top:16px;">
                 <label>Exam Instructions</label>
-                <textarea name="instructions" rows="3" placeholder="e.g. No external materials or browser tabs allowed.">{{ $exam->instructions ?? old('instructions') }}</textarea>
+                <textarea name="instructions" rows="3" placeholder="e.g. No external materials or browser tabs allowed.">{{ old('instructions', request('instructions', $exam->instructions ?? '')) }}</textarea>
             </div>
         </div>
 
@@ -105,7 +123,7 @@
                 'question_ids' => $currentQuestionIds
             ]);
         @endphp
-        <a href="{{ route('question.viewQuestionBank', $subjectId) }}?{{ $questionBankQuery }}" class="subject-card--new mb-20" style="min-height:110px;">
+        <a href="{{ route('question.viewQuestionBank', $subjectId) }}?{{ $questionBankQuery }}" id="select-questions-btn" class="subject-card--new mb-20" style="min-height:110px;">
             <div class="plus-circle">+</div>
             <strong>Select New Questions</strong>
             <p>Click to add new questions from the Question Bank.</p>
@@ -147,6 +165,128 @@
                             }
                         }
                     }
+                }
+            });
+        }
+
+        function saveExamDraft() {
+            const form = document.getElementById('exam-builder-form');
+            if (!form) return;
+            const draft = {
+                title: form.querySelector('input[name="title"]').value,
+                starts_date: form.querySelector('input[name="starts_date"]').value,
+                starts_time: form.querySelector('input[name="starts_time"]').value,
+                ends_date: form.querySelector('input[name="ends_date"]').value,
+                ends_time: form.querySelector('input[name="ends_time"]').value,
+                duration: form.querySelector('input[name="duration"]').value,
+                instructions: form.querySelector('textarea[name="instructions"]').value,
+                timestamp: Date.now()
+            };
+            sessionStorage.setItem('exam_builder_draft', JSON.stringify(draft));
+        }
+
+        function restoreExamDraft() {
+            const raw = sessionStorage.getItem('exam_builder_draft');
+            if (!raw) return;
+            try {
+                const draft = JSON.parse(raw);
+                if (Date.now() - draft.timestamp < 20 * 60 * 1000) {
+                    const form = document.getElementById('exam-builder-form');
+                    if (form) {
+                        if (draft.title !== undefined) form.querySelector('input[name="title"]').value = draft.title;
+                        if (draft.starts_date !== undefined) form.querySelector('input[name="starts_date"]').value = draft.starts_date;
+                        if (draft.starts_time !== undefined) form.querySelector('input[name="starts_time"]').value = draft.starts_time;
+                        if (draft.ends_date !== undefined) form.querySelector('input[name="ends_date"]').value = draft.ends_date;
+                        if (draft.ends_time !== undefined) form.querySelector('input[name="ends_time"]').value = draft.ends_time;
+                        if (draft.duration !== undefined) form.querySelector('input[name="duration"]').value = draft.duration;
+                        if (draft.instructions !== undefined) form.querySelector('textarea[name="instructions"]').value = draft.instructions;
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to restore exam draft:', e);
+            }
+            sessionStorage.removeItem('exam_builder_draft');
+        }
+
+        // Restore any saved draft
+        restoreExamDraft();
+
+        const selectBtn = document.getElementById('select-questions-btn');
+        if (selectBtn) {
+            selectBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                saveExamDraft();
+
+                const form = document.getElementById('exam-builder-form');
+                const title = form.querySelector('input[name="title"]').value;
+                const startsDate = form.querySelector('input[name="starts_date"]').value;
+                const startsTime = form.querySelector('input[name="starts_time"]').value;
+                const endsDate = form.querySelector('input[name="ends_date"]').value;
+                const endsTime = form.querySelector('input[name="ends_time"]').value;
+                const duration = form.querySelector('input[name="duration"]').value;
+                const instructions = form.querySelector('textarea[name="instructions"]').value;
+
+                const url = new URL(this.href, window.location.origin);
+                url.searchParams.set('title', title);
+                url.searchParams.set('starts_date', startsDate);
+                url.searchParams.set('starts_time', startsTime);
+                url.searchParams.set('ends_date', endsDate);
+                url.searchParams.set('ends_time', endsTime);
+                url.searchParams.set('duration', duration);
+                url.searchParams.set('instructions', instructions);
+
+                // Update question_ids[] from the DOM inputs
+                const qIds = Array.from(form.querySelectorAll('input[name="question_ids[]"]')).map(input => input.value);
+                url.searchParams.delete('question_ids[]'); // Clear existing
+                qIds.forEach(id => {
+                    url.searchParams.append('question_ids[]', id);
+                });
+
+                window.location.href = url.toString();
+            });
+        }
+
+        const addQBtn = document.getElementById('add-new-question-btn');
+        if (addQBtn) {
+            addQBtn.addEventListener('click', function() {
+                saveExamDraft();
+                
+                // Get current question IDs from the DOM
+                const qIds = Array.from(document.querySelectorAll('input[name="question_ids[]"]')).map(input => input.value);
+                const redirectUrl = new URL(window.location.href);
+                redirectUrl.searchParams.delete('question_ids[]'); // Clear existing
+                qIds.forEach(id => {
+                    redirectUrl.searchParams.append('question_ids[]', id);
+                });
+
+                // Target URL for Create Question
+                const targetUrl = new URL(this.dataset.url, window.location.origin);
+                targetUrl.searchParams.set('redirect_to', redirectUrl.toString());
+                
+                window.location.href = targetUrl.toString();
+            });
+        }
+
+        // Save draft and update redirect_to on edit question links
+        if (list) {
+            list.addEventListener('click', (e) => {
+                const editLink = e.target.closest('a[title="Edit question"]');
+                if (editLink) {
+                    e.preventDefault();
+                    saveExamDraft();
+                    
+                    // Get current question IDs from the DOM
+                    const qIds = Array.from(document.querySelectorAll('input[name="question_ids[]"]')).map(input => input.value);
+                    const redirectUrl = new URL(window.location.href);
+                    redirectUrl.searchParams.delete('question_ids[]'); // Clear existing
+                    qIds.forEach(id => {
+                        redirectUrl.searchParams.append('question_ids[]', id);
+                    });
+                    
+                    const targetUrl = new URL(editLink.getAttribute('href'), window.location.origin);
+                    targetUrl.searchParams.set('redirect_to', redirectUrl.toString());
+                    
+                    window.location.href = targetUrl.toString();
                 }
             });
         }

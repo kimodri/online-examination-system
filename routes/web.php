@@ -8,6 +8,9 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SubjectController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // Landing page route
@@ -30,16 +33,16 @@ Route::group(['prefix' => 'login'], function(){
 
 // Route for role selection
 Route::get('/choose-role', function () {
-    return view('roleselection', ['authedMode' => Illuminate\Support\Facades\Auth::check()]);
+    return view('roleselection', ['authedMode' => Auth::check()]);
 })->name('role.selection');
 
-Route::post('/choose-role', function (Illuminate\Http\Request $request) {
+Route::post('/choose-role', function (Request $request) {
     $validated = $request->validate([
         'role' => 'required|in:creator,taker',
     ]);
 
-    Illuminate\Support\Facades\DB::table('users')
-        ->where('id', Illuminate\Support\Facades\Auth::id())
+    DB::table('users')
+        ->where('id', Auth::id())
         ->update([
             'role' => $validated['role'],
             'updated_at' => now(),
@@ -58,13 +61,28 @@ Route::middleware(['auth'])->group(function () {
     // Taker-only features
     Route::middleware('role:taker')->group(function () {
         Route::get('/taker/dashboard', [DashboardController::class, 'takerDashboard'])->name('taker.dashboard');
-        Route::post('/enroll', [EnrollmentController::class, 'submitEnroll'])->name('enroll.submitEnroll');
         
+        Route::get('/classes', [SubjectController::class, 'takerIndex'])->name('taker.subjects.index');
+        Route::get('/classes/{subject}', [SubjectController::class, 'takerShow'])->name('taker.subjects.show');
+        Route::post('/classes/join', [SubjectController::class, 'takerJoin'])->name('taker.subjects.join');
+        
+        Route::get('/my-exams', [ExamController::class, 'takerIndex'])->name('taker.exams.index');
+        Route::get('/my-exams/{exam}/instructions', [ExamController::class, 'takerInstructions'])->name('taker.exams.instructions');
+        Route::post('/my-exams/{exam}/start', [ExamController::class, 'takerStart'])->name('taker.exams.start');
+        Route::get('/my-exams/attempts/{attempt}/live', [ExamController::class, 'takerLive'])->name('taker.exams.live');
+        Route::post('/my-exams/attempts/{attempt}/save-answer', [ExamController::class, 'saveAnswer'])->name('taker.exams.saveAnswer');
+        Route::post('/my-exams/attempts/{attempt}/submit', [ExamController::class, 'takerSubmit'])->name('taker.exams.submit');
+        Route::get('/my-exams/attempts/{attempt}/result', [ExamController::class, 'takerResult'])->name('taker.exams.result');
+        Route::get('/my-exams/attempts/{attempt}/review', [ExamController::class, 'takerReview'])->name('taker.exams.review');
+        
+        Route::get('/performance', [DashboardController::class, 'takerPerformance'])->name('taker.performance');
+        Route::get('/performance/export', [DashboardController::class, 'takerPerformanceExport'])->name('taker.performance.export');
     });
 
     // Creator-only features
     Route::middleware('role:creator')->group(function () {
         Route::get('/creator/dashboard', [DashboardController::class, 'creatorDashboard'])->name('creator.dashboard');
+        Route::get('/creator/dashboard/export', [DashboardController::class, 'creatorDashboardExport'])->name('creator.dashboard.export');
 
         // FIX: register the course list route explicitly so the sidebar link resolves correctly.
         Route::get('/subjects', [SubjectController::class, 'viewAllSubjects'])->name('subject.viewAllSubjects');
@@ -93,9 +111,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/exams/{exam}/delete', [ExamController::class, 'submitDeleteExam'])->name('exam.submitDeleteExam');
         Route::get('/exams/{exam}/preview', [ExamController::class, 'viewPreviewExam'])->name('exam.viewPreviewExam');
         Route::get('/exams/{exam}/results', [ExamController::class, 'viewExamResults'])->name('exam.viewExamResults');
+        Route::get('/exams/attempts/{attempt}/review', [ExamController::class, 'creatorReview'])->name('exam.attempts.review');
+        Route::get('/exams/{exam}/results/export', [ExamController::class, 'exportExamResults'])->name('exam.results.export');
 
         // FR-2.4 — Enrolled students
         Route::match(['get', 'post'], '/subjects/{subject}/students', [SubjectController::class, 'viewEnrolledStudents'])->name('subject.viewEnrolledStudents');
+        Route::get('/subjects/{subject}/students/export', [SubjectController::class, 'exportEnrolledStudents'])->name('subject.students.export');
         Route::post('/subjects/{subject}/students/{student}/delete', [SubjectController::class, 'deleteStudent'])->name('subject.deleteStudent');
     });
 });

@@ -1,13 +1,5 @@
-{{-- resources/views/subjects/students.blade.php
-     Suggested route: GET /subjects/{subject}/students  ->  subject.viewEnrolledStudents
-     Expected data:
-       - $subject    The subject (id, name)
-       - $students   Collection (name, email, exams_taken, exams_total, missing_exams, overall_avg)
---}}
 @extends('layouts.faculty')
-
 @section('title', 'Enrolled Students')
-
 @section('content')
     @php $subjectId = $subject->id ?? 1; @endphp
 
@@ -20,10 +12,10 @@
     <div class="page-head">
         <h1>Enrolled Students</h1>
         <div class="flex gap-10">
-            <button type="button" class="btn btn-outline">
+            <a href="{{ route('subject.students.export', $subjectId) }}" class="btn btn-outline">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Export List
-            </button>
+            </a>
             <button type="button" class="btn btn-primary" onclick="document.getElementById('enrollModal').classList.add('is-open')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
                 Enroll Student

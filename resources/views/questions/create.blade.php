@@ -1,14 +1,5 @@
-{{-- resources/views/questions/create.blade.php
-     Route: GET /subjects/{subject}/questions/create  ->  question.viewCreateQuestion
-     Submits to: POST /subjects/{subject}/questions    ->  question.submitCreateQuestion
-     Fields per spec: Question, Choices A-D, Correct Answer.
-     Can be rendered as a full page (as below) or lifted into a modal from the Exam
-     Builder / Question Bank — markup is self-contained so either works.
---}}
 @extends('layouts.faculty')
-
 @section('title', 'Add Question')
-
 @section('content')
     @php $subjectId = $subject->id ?? 1; @endphp
 
@@ -26,7 +17,7 @@
     </div>
 
     <div class="card card-pad" style="max-width:720px;">
-        <form method="POST" action="{{ route('question.submitCreateQuestion', $subjectId) }}">
+        <form method="POST" action="{{ route('question.submitCreateQuestion', $subjectId) }}{{ request('redirect_to') ? '?redirect_to=' . urlencode(request('redirect_to')) : '' }}">
             @csrf
 
             <div class="field">
@@ -53,7 +44,7 @@
             </div>
 
             <div class="form-actions">
-                <a href="{{ route('question.viewQuestionBank', $subjectId) }}" class="btn btn-ghost">Cancel</a>
+                <a href="{{ request('redirect_to', route('question.viewQuestionBank', $subjectId)) }}" class="btn btn-ghost">Cancel</a>
                 <button type="submit" class="btn btn-primary">Save Question</button>
             </div>
         </form>

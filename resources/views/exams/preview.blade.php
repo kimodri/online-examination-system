@@ -1,16 +1,5 @@
-{{-- resources/views/exams/preview.blade.php
-     Route: GET /exams/{exam}/preview  ->  exam.viewPreviewExam
-     No wireframe was provided for this screen; this gives the creator a read-only
-     walkthrough of the exam exactly as a student would see it, with correct
-     answers revealed since this view is creator-only.
-     Expected data:
-       - $exam        (id, title, subject_id, subject_name, duration, starts_at, ends_at, instructions, status)
-       - $questions   Collection (prompt, choices[], correct_choice)
---}}
 @extends('layouts.faculty')
-
 @section('title', 'Preview Exam')
-
 @section('content')
     @php
         $subjectId = $exam->subject_id ?? 1;
@@ -35,7 +24,7 @@
     <div class="stat-row mb-20">
         <div class="stat-tile">
             <div class="stat-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-            <div><div class="stat-tile__value">{{ $exam->duration ?? 60 }} min</div><div class="stat-tile__label">Duration</div></div>
+            <div><div class="stat-tile__value">{{ $exam->duration_minutes ?? $exam->duration ?? 60 }} min</div><div class="stat-tile__label">Duration</div></div>
         </div>
         <div class="stat-tile">
             <div class="stat-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12h6"/><path d="M9 16h6"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg></div>

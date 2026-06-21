@@ -71,6 +71,8 @@ class SubjectController extends Controller
 
     public function viewSubject($subjectId){
         Log::info('GET: View Subject Called');
+        // Ensure subject ID is passed to the view for routing links
+        $subjectId = $subjectId;
 
         $subject = $this->findOwnedSubject($subjectId);
 
@@ -126,7 +128,7 @@ class SubjectController extends Controller
             'student_count'  => DB::table('enrollments')->where('subject_id', $subject->id)->count(),
         ];
 
-        return view('subjects.show', compact('subject', 'questions', 'exams', 'stats'));
+        return view('subjects.show', compact('subject', 'questions', 'exams', 'stats', 'subjectId'));
     }
 
     // Powers the enrolled students page and the enroll form.
@@ -264,5 +266,234 @@ class SubjectController extends Controller
         $count = count($ownedSubjectIds);
         return redirect()->route('subject.viewAllSubjects')
             ->with('status', "Successfully deleted {$count} subject(s).");
+    }
+
+    public function takerIndex()
+    {
+        $subjects = DB::table('enrollments')
+            ->join('subjects', 'subjects.id', '=', 'enrollments.subject_id')
+            ->join('users', 'users.id', '=', 'subjects.creator_id')
+            ->where('enrollments.taker_id', Auth::id())
+            ->select('subjects.id', 'subjects.name', 'subjects.class_code as code', 'users.name as creator_name')
+            ->get();
+
+        return view('subjects.taker-index', compact('subjects'));
+    }
+
+    public function takerJoin(Request $request)
+    {
+        $request->validate([
+            'class_code' => 'required|string',
+        ]);
+
+        $subject = DB::table('subjects')
+            ->where('class_code', strtoupper($request->input('class_code')))
+            ->first();
+
+        if (!$subject) {
+            return back()->withErrors(['class_code' => 'No class exists with that code.'])->withInput();
+        }
+
+        $alreadyEnrolled = DB::table('enrollments')
+            ->where('subject_id', $subject->id)
+            ->where('taker_id', Auth::id())
+            ->exists();
+
+        if ($alreadyEnrolled) {
+            return back()->with('already_enrolled', [
+                'name' => $subject->name
+            ])->withInput();
+        }
+
+        DB::table('enrollments')->updateOrInsert(
+            ['subject_id' => $subject->id, 'taker_id' => Auth::id()],
+            ['enrolled_at' => now(), 'created_at' => now(), 'updated_at' => now()]
+        );
+
+        $creator = DB::table('users')->find($subject->creator_id);
+
+        return redirect()->route('taker.dashboard')->with('joined', [
+            'name' => $subject->name,
+            'creator' => $creator ? $creator->name : 'Unknown Faculty'
+        ]);
+    }
+
+    public function takerShow($subjectId)
+    {
+        $subject = DB::table('subjects')
+            ->join('users', 'users.id', '=', 'subjects.creator_id')
+            ->where('subjects.id', $subjectId)
+            ->select('subjects.*', 'users.name as creator_name', 'users.email as creator_email')
+            ->first();
+
+        if (!$subject) {
+            abort(404);
+        }
+
+        $enrolled = DB::table('enrollments')
+            ->where('subject_id', $subjectId)
+            ->where('taker_id', Auth::id())
+            ->exists();
+
+        if (!$enrolled) {
+            abort(403, 'You are not enrolled in this class.');
+        }
+
+        $subjectAttempts = DB::table('exam_attempts')
+            ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+            ->where('exams.subject_id', $subjectId)
+            ->where('exam_attempts.taker_id', Auth::id())
+            ->whereIn('exam_attempts.status', ['submitted', 'graded'])
+            ->get();
+
+        if ($subjectAttempts->isEmpty()) {
+            $performance = ['percent' => 0];
+        } else {
+            $avg = $subjectAttempts->map(fn($att) => ($att->score / ($att->total_questions ?: 1)) * 100)->avg();
+            $performance = ['percent' => round($avg)];
+        }
+
+        $allExamsList = DB::table('exams')
+            ->where('subject_id', $subjectId)
+            ->where('status', 'published')
+            ->orderByDesc('created_at')
+            ->get();
+
+        $upcomingExams = collect();
+        $allExams = collect();
+
+        foreach ($allExamsList as $exam) {
+            $attempt = DB::table('exam_attempts')
+                ->where('exam_id', $exam->id)
+                ->where('taker_id', Auth::id())
+                ->first();
+
+            $qCount = DB::table('exam_questions')->where('exam_id', $exam->id)->count();
+
+            $hasSubmitted = $attempt && in_array($attempt->status, ['submitted', 'graded']);
+            $now = Carbon::now();
+            $endsAt = $exam->ends_at ? Carbon::parse($exam->ends_at) : null;
+            $startsAt = $exam->starts_at ? Carbon::parse($exam->starts_at) : null;
+
+            $isClosed = $endsAt && $now->greaterThan($endsAt);
+
+            if ($hasSubmitted) {
+                $status = 'closed';
+                $score_label = round(($attempt->score / ($attempt->total_questions ?: 1)) * 100) . '%';
+            } else {
+                $score_label = '—';
+                if ($isClosed) {
+                    $status = 'overdue';
+                } else {
+                    $status = 'active';
+                }
+            }
+
+            $window_label = '';
+            if ($startsAt && $endsAt) {
+                $window_label = $startsAt->format('M d') . ' – ' . $endsAt->format('M d, Y');
+            } elseif ($endsAt) {
+                $window_label = 'Ends ' . $endsAt->format('M d, Y');
+            } elseif ($startsAt) {
+                $window_label = 'Starts ' . $startsAt->format('M d, Y');
+            } else {
+                $window_label = 'Open Enrollment';
+            }
+
+            $examObj = (object) [
+                'id' => $exam->id,
+                'exam_id' => $exam->id,
+                'title' => $exam->title,
+                'duration' => $exam->duration_minutes,
+                'question_count' => $qCount,
+                'window_label' => $window_label,
+                'status' => $status,
+                'score_label' => $score_label,
+                'attempt_id' => $attempt ? $attempt->id : null,
+            ];
+
+            $allExams->push($examObj);
+
+            if ($status === 'active' && !$hasSubmitted) {
+                if ($endsAt) {
+                    $diff = $now->diff($endsAt);
+                    if ($diff->days > 0) {
+                        $examObj->deadline_label = 'Ends in ' . $diff->days . 'd';
+                        $examObj->is_urgent = false;
+                    } else {
+                        $examObj->deadline_label = 'Ends in ' . $diff->h . 'h ' . $diff->i . 'm';
+                        $examObj->is_urgent = $diff->h < 6;
+                    }
+                } else {
+                    $examObj->deadline_label = 'No deadline';
+                    $examObj->is_urgent = false;
+                }
+                $examObj->icon_tone = $examObj->is_urgent ? 'amber' : 'blue';
+                $examObj->tag_label = 'Weighted Exam';
+                $upcomingExams->push($examObj);
+            }
+        }
+
+        return view('subjects.taker-show', compact('subject', 'performance', 'upcomingExams', 'allExams'));
+    }
+
+    public function exportEnrolledStudents($subjectId)
+    {
+        $subject = $this->findOwnedSubject($subjectId);
+
+        $students = DB::table('enrollments')
+            ->join('users', 'users.id', '=', 'enrollments.taker_id')
+            ->where('enrollments.subject_id', $subject->id)
+            ->orderBy('users.name')
+            ->select('users.id', 'users.name', 'users.email', 'enrollments.enrolled_at')
+            ->get()
+            ->map(function ($student) use ($subject) {
+                $student->exams_total = DB::table('exams')
+                    ->where('subject_id', $subject->id)
+                    ->count();
+
+                $student->exams_taken = DB::table('exam_attempts')
+                    ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+                    ->where('exams.subject_id', $subject->id)
+                    ->where('exam_attempts.taker_id', $student->id)
+                    ->count();
+
+                $student->missing_exams = max(0, $student->exams_total - $student->exams_taken);
+
+                $student->overall_avg = DB::table('exam_attempts')
+                    ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+                    ->where('exams.subject_id', $subject->id)
+                    ->where('exam_attempts.taker_id', $student->id)
+                    ->whereNotNull('exam_attempts.score')
+                    ->avg('exam_attempts.score');
+
+                $student->overall_avg = $student->overall_avg !== null ? round($student->overall_avg, 1) : 0;
+
+                return $student;
+            });
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="enrolled_students_' . strtolower(str_replace(' ', '_', $subject->name)) . '.csv"',
+        ];
+
+        $callback = function () use ($students) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['Student Name', 'Student Email', 'Exams Taken', 'Missing Exams', 'Overall Avg (%)']);
+
+            foreach ($students as $student) {
+                fputcsv($file, [
+                    $student->name,
+                    $student->email,
+                    $student->exams_taken . '/' . $student->exams_total,
+                    $student->missing_exams,
+                    $student->overall_avg . '%',
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 }

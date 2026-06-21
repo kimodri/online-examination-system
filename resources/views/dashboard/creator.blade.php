@@ -1,10 +1,3 @@
-{{-- resources/views/dashboard/creator.blade.php
-     Route: GET /creator/dashboard  ->  creator.dashboard
-     Expected data from DashboardController@creatorDashboard:
-       - $subjects        Collection of the teacher's subjects (name, code, student_count, access_code)
-       - $ongoingExam     (optional) the single most relevant in-progress exam to spotlight
-       - $recentExams     Collection of recent exams across subjects (title, subject, question_count, status, meta)
---}}
 @extends('layouts.faculty')
 
 @section('title', 'Home')
@@ -15,10 +8,10 @@
             <h1>Hello, Teacher {{ auth()->user()->name ?? '[FirstName of the User]' }}!</h1>
             <p class="page-head__subtitle">Oversee your classes and exams.</p>
         </div>
-        <button type="button" class="btn btn-outline">
+        <a href="{{ route('creator.dashboard.export') }}" class="btn btn-outline">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Export All
-        </button>
+        </a>
     </div>
 
     <div class="grid mb-24" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">

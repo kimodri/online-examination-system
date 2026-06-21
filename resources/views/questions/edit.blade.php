@@ -1,14 +1,5 @@
-{{-- resources/views/questions/edit.blade.php
-     Route: GET /questions/{question}/edit  ->  question.viewEditQuestion
-     Submits to: POST /questions/{question}  ->  question.submitEditQuestion
-     Same UI as questions/create.blade.php, pre-filled with the question's existing data.
-     Expected data:
-       - $question   (id, subject_id, prompt, choices{A:..,B:..,C:..,D:..}, correct_choice)
---}}
 @extends('layouts.faculty')
-
 @section('title', 'Edit Question')
-
 @section('content')
     @php $subjectId = $question->subject_id ?? 1; @endphp
 
@@ -29,7 +20,7 @@
         {{-- Note: the delete action below is a separate <form> rendered outside this one,
              since HTML does not allow forms to be nested. Its button stays visually
              grouped with Cancel/Save via the .form-actions.split wrapper. --}}
-        <form id="editQuestionForm" method="POST" action="{{ route('question.submitEditQuestion', $question->id ?? 1) }}">
+        <form id="editQuestionForm" method="POST" action="{{ route('question.submitEditQuestion', $question->id ?? 1) }}{{ request('redirect_to') ? '?redirect_to=' . urlencode(request('redirect_to')) : '' }}">
             @csrf
 
             <div class="field">
@@ -66,7 +57,7 @@
                 <button type="submit" class="btn btn-danger">Delete Question</button>
             </form>
             <div class="flex gap-10">
-                <a href="{{ route('question.viewQuestionBank', $subjectId) }}" class="btn btn-ghost">Cancel</a>
+                <a href="{{ request('redirect_to', route('question.viewQuestionBank', $subjectId)) }}" class="btn btn-ghost">Cancel</a>
                 <button type="submit" form="editQuestionForm" class="btn btn-primary">Save Changes</button>
             </div>
         </div>

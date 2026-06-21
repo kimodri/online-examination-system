@@ -1,16 +1,5 @@
-{{-- resources/views/questions/index.blade.php
-     Suggested route: GET /subjects/{subject}/questions  ->  question.viewQuestionBank
-     Doubles as: (a) the subject's standalone Question Bank, and
-                 (b) the question picker when adding questions to an exam
-                     (pass ?exam={id} to show the selection footer bar).
-     Expected data:
-       - $subject     The parent subject (id, name, code)
-       - $questions   Paginated collection of questions (id, prompt, choices[], correct_choice)
---}}
 @extends('layouts.faculty')
-
 @section('title', 'Question Bank')
-
 @section('content')
     @php
         $subjectId = $subject->id ?? 1;
@@ -48,7 +37,7 @@
 
     <div id="manual-selection-container">
         <div class="flex items-center justify-between mb-16" style="flex-wrap:wrap;gap:10px;">
-            <a href="{{ route('question.viewCreateQuestion', $subjectId) }}" class="btn btn-primary">
+            <a href="{{ route('question.viewCreateQuestion', $subjectId) }}{{ request()->has('exam') ? '?redirect_to=' . urlencode(request()->fullUrl()) : '' }}" class="btn btn-primary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Add New Question
             </a>
@@ -137,6 +126,15 @@
             queryParams.append('question_ids[]', id);
         });
 
+        // Copy form fields from URL to queryParams
+        const urlParams = new URLSearchParams(window.location.search);
+        const formFields = ['title', 'starts_date', 'starts_time', 'ends_date', 'ends_time', 'duration', 'instructions'];
+        formFields.forEach(field => {
+            if (urlParams.has(field)) {
+                queryParams.set(field, urlParams.get(field));
+            }
+        });
+
         let finalizeUrl = '';
         if (examId === 'new') {
             finalizeUrl = `/subjects/${subjectId}/exams/create?` + queryParams.toString();
@@ -186,10 +184,21 @@
             }
 
             let targetUrl = '';
+            let randomParams = new URLSearchParams();
+            randomParams.set('random_count', count);
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const formFields = ['title', 'starts_date', 'starts_time', 'ends_date', 'ends_time', 'duration', 'instructions'];
+            formFields.forEach(field => {
+                if (urlParams.has(field)) {
+                    randomParams.set(field, urlParams.get(field));
+                }
+            });
+
             if (examId === 'new') {
-                targetUrl = `/subjects/${subjectId}/exams/create?random_count=${count}`;
+                targetUrl = `/subjects/${subjectId}/exams/create?` + randomParams.toString();
             } else {
-                targetUrl = `/exams/${examId}/edit?random_count=${count}`;
+                targetUrl = `/exams/${examId}/edit?` + randomParams.toString();
             }
             window.location.href = targetUrl;
         });

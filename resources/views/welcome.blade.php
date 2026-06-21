@@ -19,9 +19,17 @@
 
         * { box-sizing: border-box; }
 
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             color: var(--navy);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
         /* ---------- Header ---------- */
@@ -68,8 +76,11 @@
 
         /* ---------- Hero ---------- */
         .examora-hero {
+            flex: 1;
             background-color: var(--bg-soft);
             border-bottom: 1px solid var(--border-soft);
+            display: flex;
+            align-items: center;
         }
 
         .examora-hero h1 {
@@ -146,7 +157,7 @@
             <nav class="examora-nav d-none d-md-flex">
                 <a href="{{ url('/') }}" class="active">Home</a>
                 <a href="#about">About</a>
-                <a href="#features">Features</a>
+                <a href="#helpcenter">Help Center</a>
             </nav>
 
             <a href="{{ route('login.viewLogin') }}" class="btn btn-examora-signin">Sign in</a>
@@ -184,8 +195,7 @@
         <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
             <span>&copy; 2026 Web Development Project by De Leon, Ferriol, Magan, &amp; Valdez</span>
             <div>
-                <a href="#privacy">Privacy Policy</a>
-                <a href="#terms">Terms of Service</a>
+                <a href="#terms">Terms of Service & Privacy Policy</a>
             </div>
         </div>
     </footer>
