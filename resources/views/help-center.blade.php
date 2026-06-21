@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Help Center — Examora</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/examora_favicon_icon.svg') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -53,13 +54,13 @@
         .faq-question.collapsed i { transform: rotate(-90deg); }
         .faq-answer { padding: 0 1.4rem 1.1rem; color: var(--text-gray); font-size: .92rem; }
 
-        .still-need-help { background: #eaf7fa; border-radius: .85rem; padding: 1.75rem; height: 100%; }
+        .still-need-help { background: #ffffff; border: 1px solid var(--border-soft); border-radius: .85rem; padding: 1.75rem; box-shadow: 0 4px 12px rgba(0,32,69,.03); }
         .still-need-help h3 { font-weight: 700; font-size: 1.15rem; margin-bottom: .6rem; }
         .still-need-help p { color: var(--text-gray); font-size: .92rem; }
         .btn-contact { background-color: var(--teal-dark); color: #fff; border: none; font-weight: 600; padding: .7rem 1.3rem; border-radius: .55rem; }
         .btn-contact:hover { background-color: var(--navy); color: #fff; }
 
-        .resource-card { background: #eaf7fa; border-radius: .85rem; padding: 2rem 1.5rem; text-align: center; height: 100%; }
+        .resource-card { background: #ffffff; border: 1px solid var(--border-soft); border-radius: .85rem; padding: 2rem 1.5rem; text-align: center; height: 100%; box-shadow: 0 4px 12px rgba(0,32,69,.03); }
         .resource-card i { font-size: 1.7rem; color: var(--teal-dark); margin-bottom: .9rem; display: block; }
         .resource-card h3 { font-weight: 700; font-size: 1.05rem; margin-bottom: .5rem; }
         .resource-card p { color: var(--text-gray); font-size: .9rem; margin-bottom: .9rem; }
@@ -82,7 +83,9 @@
 
     <header class="examora-header py-3">
         <div class="container d-flex align-items-center justify-content-between">
-            <a href="{{ url('/') }}" class="examora-logo">Examora</a>
+            <a href="{{ url('/') }}" class="examora-logo">
+                <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 38px;">
+            </a>
             <nav class="examora-nav d-none d-md-flex">
                 <a href="{{ url('/') }}">Home</a>
                 <a href="{{ route('about') }}">About</a>

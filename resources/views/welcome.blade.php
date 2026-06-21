@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Examora — Build your aura, one exam a time</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/examora_favicon_icon.svg') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
@@ -15,6 +16,8 @@
             --bg-soft: #f7f9fb;
             --border-soft: #e5e8eb;
             --text-gray: #5b6168;
+            --gold: #c9962e;
+            --gold-hover: #b3841f;
         }
 
         * { box-sizing: border-box; }
@@ -53,6 +56,10 @@
             padding-bottom: 0.35rem;
             margin-right: 1.75rem;
             border-bottom: 2px solid transparent;
+        }
+
+        .examora-nav a:last-child {
+            margin-right: 0;
         }
 
         .examora-nav a.active {
@@ -101,25 +108,45 @@
         }
 
         .btn-examora-cta {
-            background-color: var(--teal-btn);
+            background-color: var(--gold);
             color: #fff;
             border: none;
             font-weight: 600;
             font-size: 1.05rem;
             padding: 0.85rem 1.9rem;
             border-radius: 0.65rem;
+            text-decoration: none;
         }
 
         .btn-examora-cta:hover {
-            background-color: var(--teal-btn-hover);
+            background-color: var(--gold-hover);
+            color: #fff;
+        }
+
+        .btn-outline-signin {
+            border: 1.5px solid var(--teal-dark);
+            color: var(--teal-dark);
+            background-color: transparent;
+            font-weight: 600;
+            font-size: 1.05rem;
+            padding: 0.85rem 1.9rem;
+            border-radius: 0.65rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .btn-outline-signin:hover {
+            background-color: var(--teal-dark);
             color: #fff;
         }
 
         .examora-hero-art {
-            background-color: #d9d9d9;
-            border-radius: 0.5rem;
             width: 100%;
             aspect-ratio: 1 / 1.05;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         /* ---------- Footer ---------- */
@@ -152,15 +179,17 @@
     <!-- Header -->
     <header class="examora-header py-3">
         <div class="container d-flex align-items-center justify-content-between">
-            <a href="{{ url('/') }}" class="examora-logo">Examora</a>
+            <a href="{{ url('/') }}" class="examora-logo">
+                <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 38px;">
+            </a>
 
-            <nav class="examora-nav d-none d-md-flex">
-                <a href="{{ url('/') }}" class="active">Home</a>
-                <a href="{{ route('about') }}">About</a>
-                <a href="{{ route('help.center') }}">Help Center</a>
-            </nav>
-
-            <a href="{{ route('login.viewLogin') }}" class="btn btn-examora-signin">Sign in</a>
+            <div class="d-flex align-items-center">
+                <nav class="examora-nav d-none d-md-flex">
+                    <a href="{{ url('/') }}" class="active">Home</a>
+                    <a href="{{ route('about') }}">About</a>
+                    <a href="{{ route('help.center') }}">Help Center</a>
+                </nav>
+            </div>
         </div>
     </header>
 
@@ -179,12 +208,19 @@
                         for faculty to create assessments and students to showcase their
                         knowledge.
                     </p>
-                    <a href="{{ route('registration.viewRegistration') }}" class="btn btn-examora-cta">
-                        Get Started Free
-                    </a>
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="{{ route('registration.viewRegistration') }}" class="btn btn-examora-cta">
+                            Get Started Free
+                        </a>
+                        <a href="{{ route('login.viewLogin') }}" class="btn btn-outline-signin">
+                            Sign In
+                        </a>
+                    </div>
                 </div>
                 <div class="col-lg-6">
-                    <div class="examora-hero-art"></div>
+                    <div class="examora-hero-art">
+                        <img src="{{ asset('images/examora_cat_mascot.svg') }}" alt="Examora Cat Mascot" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    </div>
                 </div>
             </div>
         </div>

@@ -148,11 +148,17 @@ class PageController extends Controller
 
     public function about()
     {
+        if (Auth::check()) {
+            return view('about-portal', ['role' => Auth::user()->role]);
+        }
         return view('about');
     }
 
     public function terms()
     {
+        if (Auth::check()) {
+            return view('terms-portal', ['role' => Auth::user()->role]);
+        }
         return view('terms');
     }
 }

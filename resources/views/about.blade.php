@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>About Us — Examora</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/examora_favicon_icon.svg') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -124,7 +125,9 @@
 
     <header class="examora-header py-3">
         <div class="container d-flex align-items-center justify-content-between">
-            <a href="{{ url('/') }}" class="examora-logo">Examora</a>
+            <a href="{{ url('/') }}" class="examora-logo">
+                <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 38px;">
+            </a>
             <nav class="examora-nav d-none d-md-flex">
                 <a href="{{ url('/') }}">Home</a>
                 <a href="{{ route('about') }}" class="active">About</a>

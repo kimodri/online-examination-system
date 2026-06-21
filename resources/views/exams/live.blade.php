@@ -9,7 +9,9 @@
 
     <header class="exam-topbar">
         <div class="flex items-center gap-16">
-            <span class="app-header__brand" style="font-size:16px;">Examora</span>
+            <span class="app-header__brand" style="font-size:16px; display: flex; align-items: center;">
+                <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 24px;">
+            </span>
             <span style="width:1px;height:22px;background:var(--line);"></span>
             <div>
                 <div class="exam-topbar__sub" style="color:var(--teal-600);font-weight:700;letter-spacing:.05em;">LIVE EXAM</div>

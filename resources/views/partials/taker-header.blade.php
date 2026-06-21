@@ -1,5 +1,7 @@
 <header class="app-header">
-    <a href="{{ route('taker.dashboard') }}" class="app-header__brand">Examora</a>
+    <a href="{{ route('taker.dashboard') }}" class="app-header__brand">
+        <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 32px; vertical-align: middle;">
+    </a>
 
     <div class="app-header__actions">
         <a href="{{ route('settings.view') }}" class="icon-btn" title="Settings">
