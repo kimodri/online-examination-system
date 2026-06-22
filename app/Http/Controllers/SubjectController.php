@@ -43,6 +43,11 @@ class SubjectController extends Controller
     public function submitCreateSubject(Request $request){
         Log::info('POST: Create Subject Submitted');
 
+        $exists = DB::table('subjects')->where('name', $request->input('name'))->exists();
+        if ($exists) {
+            return back()->with('alert', 'A class with this name already exists. Class names must be unique!')->withInput();
+        }
+
         $validated = $request->validate([
             'name'        => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -100,9 +105,21 @@ class SubjectController extends Controller
                     ->where('exam_id', $exam->id)
                     ->count();
                 $exam->display_status = ExamStatus::for($exam);
-                $exam->datetime = $exam->starts_at
-                    ? Carbon::parse($exam->starts_at)->format('M d, Y · h:i A')
-                    : 'TBA';
+                $starts = $exam->starts_at ? Carbon::parse($exam->starts_at) : null;
+                $ends = $exam->ends_at ? Carbon::parse($exam->ends_at) : null;
+                if ($starts && $ends) {
+                    if ($starts->format('Y-m-d') === $ends->format('Y-m-d')) {
+                        $exam->datetime = $starts->format('M d, Y');
+                    } else {
+                        $exam->datetime = $starts->format('M d, Y') . ' – ' . $ends->format('M d, Y');
+                    }
+                } elseif ($starts) {
+                    $exam->datetime = $starts->format('M d, Y') . ' – TBA';
+                } elseif ($ends) {
+                    $exam->datetime = 'TBA – ' . $ends->format('M d, Y');
+                } else {
+                    $exam->datetime = 'TBA';
+                }
                 $exam->meta = $exam->duration_minutes . ' min · ' . $exam->question_count . ' Questions';
 
                 $scored = DB::table('exam_attempts')
@@ -128,7 +145,47 @@ class SubjectController extends Controller
             'student_count'  => DB::table('enrollments')->where('subject_id', $subject->id)->count(),
         ];
 
-        return view('subjects.show', compact('subject', 'questions', 'exams', 'stats', 'subjectId'));
+        $students = DB::table('enrollments')
+            ->join('users', 'users.id', '=', 'enrollments.taker_id')
+            ->where('enrollments.subject_id', $subject->id)
+            ->orderBy('users.name')
+            ->select('users.id', 'users.name', 'users.email', 'enrollments.enrolled_at')
+            ->get()
+            ->map(function ($student) use ($subject) {
+                $student->exams_total = DB::table('exams')
+                    ->where('subject_id', $subject->id)
+                    ->count();
+
+                $student->exams_taken = DB::table('exam_attempts')
+                    ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+                    ->where('exams.subject_id', $subject->id)
+                    ->where('exam_attempts.taker_id', $student->id)
+                    ->count();
+
+                $student->missing_exams = max(0, $student->exams_total - $student->exams_taken);
+
+                $attempts = DB::table('exam_attempts')
+                    ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+                    ->where('exams.subject_id', $subject->id)
+                    ->where('exam_attempts.taker_id', $student->id)
+                    ->whereNotNull('exam_attempts.score')
+                    ->select('exam_attempts.score', 'exam_attempts.total_questions')
+                    ->get();
+
+                if ($attempts->isEmpty()) {
+                    $student->overall_avg = 0;
+                } else {
+                    $percentages = $attempts->map(function ($attempt) {
+                        $total = $attempt->total_questions > 0 ? $attempt->total_questions : 1;
+                        return ($attempt->score / $total) * 100;
+                    });
+                    $student->overall_avg = round($percentages->avg(), 1);
+                }
+
+                return $student;
+            });
+
+        return view('subjects.show', compact('subject', 'questions', 'exams', 'stats', 'subjectId', 'students'));
     }
 
     // Powers the enrolled students page and the enroll form.
@@ -177,14 +234,23 @@ class SubjectController extends Controller
 
                 $student->missing_exams = max(0, $student->exams_total - $student->exams_taken);
 
-                $student->overall_avg = DB::table('exam_attempts')
+                $attempts = DB::table('exam_attempts')
                     ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
                     ->where('exams.subject_id', $subject->id)
                     ->where('exam_attempts.taker_id', $student->id)
                     ->whereNotNull('exam_attempts.score')
-                    ->avg('exam_attempts.score');
+                    ->select('exam_attempts.score', 'exam_attempts.total_questions')
+                    ->get();
 
-                $student->overall_avg = $student->overall_avg !== null ? round($student->overall_avg, 1) : 0;
+                if ($attempts->isEmpty()) {
+                    $student->overall_avg = 0;
+                } else {
+                    $percentages = $attempts->map(function ($attempt) {
+                        $total = $attempt->total_questions > 0 ? $attempt->total_questions : 1;
+                        return ($attempt->score / $total) * 100;
+                    });
+                    $student->overall_avg = round($percentages->avg(), 1);
+                }
 
                 return $student;
             });
@@ -217,6 +283,14 @@ class SubjectController extends Controller
     {
         Log::info('POST: Edit Subject Submitted');
         $subject = $this->findOwnedSubject($subjectId);
+
+        $exists = DB::table('subjects')
+            ->where('name', $request->input('name'))
+            ->where('id', '!=', $subject->id)
+            ->exists();
+        if ($exists) {
+            return back()->with('alert', 'A class with this name already exists. Class names must be unique!')->withInput();
+        }
 
         $validated = $request->validate([
             'name'        => 'required|string|max:255',
@@ -460,14 +534,23 @@ class SubjectController extends Controller
 
                 $student->missing_exams = max(0, $student->exams_total - $student->exams_taken);
 
-                $student->overall_avg = DB::table('exam_attempts')
+                $attempts = DB::table('exam_attempts')
                     ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
                     ->where('exams.subject_id', $subject->id)
                     ->where('exam_attempts.taker_id', $student->id)
                     ->whereNotNull('exam_attempts.score')
-                    ->avg('exam_attempts.score');
+                    ->select('exam_attempts.score', 'exam_attempts.total_questions')
+                    ->get();
 
-                $student->overall_avg = $student->overall_avg !== null ? round($student->overall_avg, 1) : 0;
+                if ($attempts->isEmpty()) {
+                    $student->overall_avg = 0;
+                } else {
+                    $percentages = $attempts->map(function ($attempt) {
+                        $total = $attempt->total_questions > 0 ? $attempt->total_questions : 1;
+                        return ($attempt->score / $total) * 100;
+                    });
+                    $student->overall_avg = round($percentages->avg(), 1);
+                }
 
                 return $student;
             });
@@ -479,7 +562,7 @@ class SubjectController extends Controller
 
         $callback = function () use ($students) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, ['Student Name', 'Student Email', 'Exams Taken', 'Missing Exams', 'Overall Avg (%)']);
+            fputcsv($file, ['Student Name', 'Student Email', 'Exams Taken', 'Missing Exams', 'Performance (%)']);
 
             foreach ($students as $student) {
                 fputcsv($file, [
