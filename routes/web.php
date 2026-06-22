@@ -69,6 +69,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/settings', [PageController::class, 'settings'])->name('settings.view');
     Route::post('/settings', [PageController::class, 'updateSettings'])->name('settings.update');
 
+    // Portal Help Center
+    Route::get('/portal/help-center', [PageController::class, 'portalHelpCenter'])->name('help.center.portal');
+
     // Taker-only features
     Route::middleware('role:taker')->group(function () {
         Route::get('/taker/dashboard', [DashboardController::class, 'takerDashboard'])->name('taker.dashboard');

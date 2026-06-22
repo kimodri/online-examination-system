@@ -109,4 +109,108 @@ class CreatorExamFlowTest extends TestCase
         );
         $submitEditResponse->assertRedirect($createExamUrl);
     }
+
+    public function test_exam_publishing_fails_without_title(): void
+    {
+        $creatorEmail = 'creator_validation@iskolarngbayan.pup.edu.ph';
+        $creatorId = DB::table('users')->insertGetId([
+            'name' => 'Professor Red',
+            'email' => $creatorEmail,
+            'password' => Hash::make('password123'),
+            'role' => 'creator',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $creator = \App\Models\User::find($creatorId);
+
+        $subjectId = DB::table('subjects')->insertGetId([
+            'creator_id' => $creatorId,
+            'name' => 'Web Security',
+            'class_code' => 'SEC_101',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $response = $this->actingAs($creator)->post(
+            route('exam.submitCreateExam', $subjectId),
+            [
+                'title' => '',
+                'duration' => 60,
+                'action' => 'publish'
+            ]
+        );
+
+        $response->assertSessionHasErrors(['title']);
+    }
+
+    public function test_creator_cannot_create_subject_with_duplicate_name(): void
+    {
+        $creatorEmail = 'creator_dup@iskolarngbayan.pup.edu.ph';
+        $creatorId = DB::table('users')->insertGetId([
+            'name' => 'Professor Orange',
+            'email' => $creatorEmail,
+            'password' => Hash::make('password123'),
+            'role' => 'creator',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $creator = \App\Models\User::find($creatorId);
+
+        // Pre-insert a subject
+        DB::table('subjects')->insert([
+            'creator_id' => $creatorId,
+            'name' => 'Unique Class Name',
+            'class_code' => 'UNI_101',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Try creating another subject with the same name
+        $response = $this->actingAs($creator)->post(
+            route('subject.submitCreateSubject'),
+            [
+                'name' => 'Unique Class Name',
+                'description' => 'Duplicate description',
+            ]
+        );
+
+        $response->assertSessionHas('alert', 'A class with this name already exists. Class names must be unique!');
+    }
+
+    public function test_exam_publishing_fails_without_questions(): void
+    {
+        $creatorEmail = 'creator_validation_q@iskolarngbayan.pup.edu.ph';
+        $creatorId = DB::table('users')->insertGetId([
+            'name' => 'Professor Blue',
+            'email' => $creatorEmail,
+            'password' => Hash::make('password123'),
+            'role' => 'creator',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $creator = \App\Models\User::find($creatorId);
+
+        $subjectId = DB::table('subjects')->insertGetId([
+            'creator_id' => $creatorId,
+            'name' => 'Web Security II',
+            'class_code' => 'SEC_102',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $response = $this->actingAs($creator)->post(
+            route('exam.submitCreateExam', $subjectId),
+            [
+                'title' => 'Important Test',
+                'duration' => 60,
+                'action' => 'publish',
+                'question_ids' => []
+            ]
+        );
+
+        $response->assertSessionHasErrors(['question_ids']);
+    }
 }

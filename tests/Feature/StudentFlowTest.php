@@ -437,7 +437,7 @@ class StudentFlowTest extends TestCase
         $attemptId = DB::table('exam_attempts')->insertGetId([
             'exam_id' => $examId,
             'taker_id' => $studentId,
-            'started_at' => now(),
+            'started_at' => now()->subMinutes(31),
             'status' => 'in_progress',
             'created_at' => now(),
             'updated_at' => now()
@@ -476,6 +476,137 @@ class StudentFlowTest extends TestCase
         $this->assertNotNull($ans2);
         $this->assertNull($ans2->selected_choice_id);
         $this->assertNull($ans2->is_correct);
+
+        // Clean up
+        DB::table('attempt_answers')->where('attempt_id', $attemptId)->delete();
+        DB::table('exam_attempts')->where('id', $attemptId)->delete();
+        DB::table('exam_questions')->where('exam_id', $examId)->delete();
+        DB::table('exams')->where('id', $examId)->delete();
+        DB::table('question_choices')->whereIn('question_id', [$question1Id, $question2Id])->delete();
+        DB::table('questions')->whereIn('id', [$question1Id, $question2Id])->delete();
+        DB::table('enrollments')->where('subject_id', $subjectId)->delete();
+        DB::table('subjects')->where('id', $subjectId)->delete();
+        DB::table('users')->whereIn('id', [$studentId, $creatorId])->delete();
+    }
+
+    public function test_student_cannot_submit_with_unanswered_questions_when_time_remains(): void
+    {
+        // 1. Create a student user
+        $email = 'studenttest_block_' . uniqid() . '@iskolarngbayan.pup.edu.ph';
+        $studentId = DB::table('users')->insertGetId([
+            'name' => 'Block Test Student',
+            'email' => $email,
+            'password' => Hash::make('password123'),
+            'role' => 'taker',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Create a creator user
+        $creatorEmail = 'creator_block_' . uniqid() . '@iskolarngbayan.pup.edu.ph';
+        $creatorId = DB::table('users')->insertGetId([
+            'name' => 'Dr. Eleanor Vance',
+            'email' => $creatorEmail,
+            'password' => Hash::make('password123'),
+            'role' => 'creator',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Create a subject
+        $classCode = 'CS_BLOCK_' . strtoupper(uniqid());
+        $subjectId = DB::table('subjects')->insertGetId([
+            'creator_id' => $creatorId,
+            'name' => 'Theory of Computation',
+            'class_code' => $classCode,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Create question 1
+        $question1Id = DB::table('questions')->insertGetId([
+            'subject_id' => $subjectId,
+            'question_text' => 'What is 2+2?',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $choice1Id = DB::table('question_choices')->insertGetId([
+            'question_id' => $question1Id,
+            'choice_text' => '4',
+            'is_correct' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Create question 2
+        $question2Id = DB::table('questions')->insertGetId([
+            'subject_id' => $subjectId,
+            'question_text' => 'What is 3+3?',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $choice2Id = DB::table('question_choices')->insertGetId([
+            'question_id' => $question2Id,
+            'choice_text' => '6',
+            'is_correct' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Create an exam
+        $examId = DB::table('exams')->insertGetId([
+            'subject_id' => $subjectId,
+            'creator_id' => $creatorId,
+            'title' => 'TOC Block Quiz',
+            'duration_minutes' => 30,
+            'status' => 'published',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Associate questions to exam
+        DB::table('exam_questions')->insert([
+            ['exam_id' => $examId, 'question_id' => $question1Id, 'sort_order' => 0, 'created_at' => now(), 'updated_at' => now()],
+            ['exam_id' => $examId, 'question_id' => $question2Id, 'sort_order' => 1, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        // Join the subject/class
+        DB::table('enrollments')->insert([
+            'subject_id' => $subjectId,
+            'taker_id' => $studentId,
+            'enrolled_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Create attempt with started_at as now (time still remains)
+        $attemptId = DB::table('exam_attempts')->insertGetId([
+            'exam_id' => $examId,
+            'taker_id' => $studentId,
+            'started_at' => now(),
+            'status' => 'in_progress',
+            'created_at' => now(),
+            'updated_at' => now()
+        ]);
+
+        // Act as student and save answer to Question 1 only
+        $saveResponse = $this->actingAs(\App\Models\User::find($studentId))
+            ->postJson(route('taker.exams.saveAnswer', $attemptId), [
+                'question_id' => $question1Id,
+                'choice_id' => $choice1Id,
+            ]);
+        $saveResponse->assertStatus(200);
+
+        // Submit the exam with Question 2 left unanswered
+        // Since there is still time, this should redirect back to live exam page
+        $submitResponse = $this->actingAs(\App\Models\User::find($studentId))
+            ->post(route('taker.exams.submit', $attemptId), [
+                'answers' => json_encode(['0' => $choice1Id]), // only question index 0 has a choice
+            ]);
+
+        $submitResponse->assertRedirect(route('taker.exams.live', $attemptId));
 
         // Clean up
         DB::table('attempt_answers')->where('attempt_id', $attemptId)->delete();
