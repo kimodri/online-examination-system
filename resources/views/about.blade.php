@@ -135,12 +135,14 @@
             <a href="{{ url('/') }}" class="examora-logo">
                 <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 38px;">
             </a>
-            <div class="d-flex align-items-center">
-                <nav class="examora-nav d-none d-md-flex">
-                    <a href="{{ url('/') }}">Home</a>
-                    <a href="{{ route('about') }}" class="active">About</a>
-                    <a href="{{ route('login.viewLogin') }}">Sign In</a>
-                </nav>
+            <nav class="examora-nav d-none d-md-flex">
+                <a href="{{ url('/') }}">Home</a>
+                <a href="{{ route('about') }}" class="active">About</a>
+                <a href="{{ route('help.center') }}">Help Center</a>
+            </nav>
+            <div>
+                <a href="{{ route('registration.viewRegistration') }}" class="btn btn-examora-signup">Sign up</a>
+                <a href="{{ route('login.viewLogin') }}" class="btn btn-examora-signin">Sign in</a>
             </div>
         </div>
     </header>
@@ -254,7 +256,6 @@
         <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
             <span>&copy; 2026 Web Development Project by De Leon, Ferriol, Magan, &amp; Valdez</span>
             <div>
-                <a href="{{ route('help.center') }}">Help Center</a>
                 <a href="{{ route('terms') }}">Terms of Service</a>
             </div>
         </div>
