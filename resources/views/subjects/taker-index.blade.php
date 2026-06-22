@@ -6,10 +6,6 @@
             <h1>Your Classes</h1>
             <p class="page-head__subtitle">Every subject you're enrolled in, in one place.</p>
         </div>
-        <button type="button" class="btn btn-primary" onclick="document.getElementById('joinModal').classList.add('is-open')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Join a Class
-        </button>
     </div>
 
     <div class="grid">
@@ -29,18 +25,25 @@
                 </div>
             </a>
         @empty
-            <div class="empty-state" style="grid-column:1/-1;padding:56px 0;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                <strong>No classes yet</strong>
-                <p>Ask your instructor for a class code, then click <strong style="color:var(--ink-700);">Join a Class</strong> above.</p>
+            <div class="card card-pad empty-state-card" style="grid-column: 1 / -1; background: #fff; border: 1px solid var(--line-soft); border-radius: var(--radius-lg, 12px); box-shadow: var(--shadow-card); text-align: center; padding: 56px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--teal-100); color: var(--teal-700); display: flex; align-items: center; justify-content: center; margin-bottom: 4px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 26px; height: 26px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <strong style="font-size: 18px; color: var(--ink-900); font-weight: 700; margin-bottom: 0;">No classes yet</strong>
+                <p style="color: var(--ink-500); font-size: 14.5px; max-width: 440px; margin: 0 0 12px 0; line-height: 1.5;">Ask your instructor for a class code to enroll in a subject and start taking examinations.</p>
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('joinModal').classList.add('is-open')">
+                    Join a Class
+                </button>
             </div>
         @endforelse
 
-        <button type="button" class="subject-card--new" style="border:1.5px dashed var(--line);" onclick="document.getElementById('joinModal').classList.add('is-open')">
-            <div class="plus-circle">+</div>
-            <strong>Join Another Class</strong>
-            <p>Enter a class code from your instructor.</p>
-        </button>
+        @if(count($subjects ?? []) > 0)
+            <button type="button" class="subject-card--new" style="border:1.5px dashed var(--line);" onclick="document.getElementById('joinModal').classList.add('is-open')">
+                <div class="plus-circle">+</div>
+                <strong>Join Another Class</strong>
+                <p>Enter a class code from your instructor.</p>
+            </button>
+        @endif
     </div>
 @endsection
 

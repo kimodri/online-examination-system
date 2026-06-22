@@ -69,26 +69,9 @@
                 </div>
             </div>
         @empty
-            @php
-                $sample = [
-                    ['Neural Networks Final Exam', 'Oct 14, 2024', 94, 100, 'A', 'good'],
-                    ['Advanced Biochemistry Quiz 3', 'Oct 10, 2024', 88, 100, 'A-', 'good'],
-                    ['Statistical Modeling Midterm', 'Oct 05, 2024', 76, 100, 'B', 'bad'],
-                ];
-            @endphp
-            @foreach($sample as $a)
-                <div class="activity-row">
-                    <div class="activity-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12h6"/><path d="M9 16h6"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg></div>
-                    <div class="activity-row__body">
-                        <div class="activity-row__title">{{ $a[0] }}</div>
-                        <div class="activity-row__meta">Completed on {{ $a[1] }}</div>
-                    </div>
-                    <div class="activity-row__score">
-                        <div class="value">{{ $a[2] }} / {{ $a[3] }}</div>
-                        <div class="grade tone-{{ $a[5] }}">Grade: {{ $a[4] }}</div>
-                    </div>
-                </div>
-            @endforeach
+            <div style="text-align: center; padding: 24px; color: var(--ink-400); font-size: 13.5px;">
+                No recent exam activity.
+            </div>
         @endforelse
     </div>
 @endsection

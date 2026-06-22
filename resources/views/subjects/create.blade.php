@@ -9,6 +9,23 @@
 @section('title', isset($subject) ? 'Edit Class' : 'Create New Class')
 
 @section('content')
+    @if(session('alert'))
+        @push('modals')
+        <div class="modal-backdrop is-open" id="duplicateClassModal">
+            <div class="modal">
+                <div class="modal__head">
+                    <h3 style="font-size:18px; color: var(--ink-900);">Duplicate Class Name</h3>
+                    <button type="button" class="modal__close" onclick="document.getElementById('duplicateClassModal').classList.remove('is-open')">✕</button>
+                </div>
+                <p class="text-sm text-muted mb-20" style="margin-top:8px;">{{ session('alert') }}</p>
+                <div class="form-actions" style="margin-top:0; padding-top:16px;">
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('duplicateClassModal').classList.remove('is-open')">Okay</button>
+                </div>
+            </div>
+        </div>
+        @endpush
+    @endif
+
     <div class="breadcrumb">
         <a href="{{ route('subject.viewAllSubjects') }}">Classes</a> &gt; <span class="breadcrumb__current">{{ isset($subject) ? 'Edit Class' : 'Create New Class' }}</span>
     </div>
@@ -20,7 +37,7 @@
         </div>
     </div>
 
-    <div class="card card-pad" style="max-width:760px;">
+    <div class="card card-pad" style="max-width:900px; width: 100%;">
         <form method="POST" action="{{ isset($subject) ? route('subject.submitEditSubject', $subject->id) : route('subject.submitCreateSubject') }}">
             @csrf
 
@@ -32,8 +49,8 @@
 
             <div class="field">
                 <label for="description">Class Description</label>
-                <textarea id="description" name="description" maxlength="150" placeholder="Provide a detailed overview of the class's curriculum, objectives, and prerequisites...">{{ old('description', $subject->description ?? '') }}</textarea>
-                <div class="char-count"><span id="charCount">0</span> / 150 characters</div>
+                <textarea id="description" name="description" maxlength="1000" placeholder="Provide a detailed overview of the class's curriculum, objectives, and prerequisites...">{{ old('description', $subject->description ?? '') }}</textarea>
+                <div class="char-count"><span id="charCount">0</span> / 1000 characters</div>
                 @error('description') <span class="text-xs" style="color:#c0463f;">{{ $message }}</span> @enderror
             </div>
 

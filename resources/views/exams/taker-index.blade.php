@@ -6,7 +6,6 @@
             <h1>All Exams</h1>
             <p class="page-head__subtitle">Every assessment across your enrolled classes.</p>
         </div>
-        <a href="{{ route('taker.performance') }}" class="btn btn-outline">My Performance</a>
     </div>
 
 

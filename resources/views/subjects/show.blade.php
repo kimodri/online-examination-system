@@ -91,6 +91,7 @@
         <a href="#" data-tab="questionbank" class="is-active">Question Bank</a>
         <a href="#" data-tab="exams" class="">Exams</a>
         <a href="#" data-tab="results" class="">Results</a>
+        <a href="#" data-tab="students" class="">Students</a>
     </div>
 
     {{-- Exams tab --}}
@@ -110,7 +111,7 @@
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
-                        <tr><th>Exam Title</th><th>Date &amp; Time</th><th>Questions</th><th>Status</th><th>Actions</th></tr>
+                        <tr><th>Exam Title</th><th>Date</th><th>Questions</th><th>Status</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                         @forelse(($exams ?? []) as $exam)
@@ -123,12 +124,6 @@
                                     <div class="flex gap-8">
                                         <a href="{{ route('exam.viewEditExam', $exam->id) }}" class="icon-action" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
                                         <a href="{{ route('exam.viewExamResults', $exam->id) }}" class="icon-action" title="Results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 13l4-4 3 3 5-6"/></svg></a>
-                                        <form method="POST" action="{{ route('exam.submitDeleteExam', $exam->id) }}" onsubmit="return confirm('Are you sure you want to delete this exam?');" style="margin:0;">
-                                            @csrf
-                                            <button type="submit" class="icon-action" title="Delete" style="border-color:#f1c3c1;color:#c0463f;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:4px;">
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
-                                            </button>
-                                        </form>
                                     </div>
                                 </td>
                             </tr>
@@ -141,25 +136,9 @@
                 </table>
             </div>
 
-            <div class="flex items-center justify-between mt-16">
-                <span class="text-xs text-faint">Showing 1-3 of {{ $stats['exam_count'] ?? 8 }} exams</span>
-                <div class="flex gap-8">
-                    <button type="button" class="icon-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
-                    <button type="button" class="icon-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
-                </div>
-            </div>
         </div>
 
-        <div class="flex justify-between items-center mt-20">
-            <a href="{{ route('subject.viewEnrolledStudents', $subjectId) }}" class="btn btn-ghost">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                View Enrolled Students
-            </a>
-            <a href="{{ route('exam.viewCreateExam', $subjectId) }}" class="btn btn-primary">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Create Exam
-            </a>
-        </div>
+
     </section>
 
     {{-- Question Bank tab --}}
@@ -197,12 +176,7 @@
                 @endforelse
             </div>
         </div>
-        <div class="flex justify-between items-center mt-20">
-            <a href="{{ route('subject.viewEnrolledStudents', $subjectId) }}" class="btn btn-ghost">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                View Enrolled Students
-            </a>
-        </div>
+
     </section>
 
     {{-- Results tab --}}
@@ -231,11 +205,56 @@
                 </table>
             </div>
         </div>
-        <div class="flex justify-between items-center mt-20">
-            <a href="{{ route('subject.viewEnrolledStudents', $subjectId) }}" class="btn btn-ghost">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                View Enrolled Students
-            </a>
+    </section>
+
+    {{-- Students tab --}}
+    <section data-panel="students" style="display:none;">
+        <div class="card card-pad">
+            <div class="flex items-center justify-between mb-16">
+                <div>
+                    <h3 style="font-size:17px;">Enrolled Students</h3>
+                    <p class="text-faint text-sm">{{ $stats['student_count'] ?? 0 }} students currently enrolled in this class.</p>
+                </div>
+                <a href="{{ route('subject.students.export', $subjectId) }}" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export List
+                </a>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table students-table" style="margin:0 4px;">
+                    <thead>
+                        <tr><th style="padding-left:14px; padding-top:14px">Student Name</th><th>Exams Taken</th><th>Missing Exams</th><th>Performance</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse(($students ?? []) as $student)
+                            <tr>
+                                <td style="padding-left:14px;">
+                                    <div class="row-avatar">
+                                        <div class="avatar">{{ strtoupper(substr($student->name, 0, 1)) }}</div>
+                                        <div><div class="cell-title">{{ $student->name }}</div><div class="cell-sub">{{ $student->email }}</div></div>
+                                    </div>
+                                </td>
+                                <td>{{ $student->exams_taken }}/{{ $student->exams_total }}</td>
+                                <td class="{{ ($student->missing_exams ?? 0) > 0 ? 'cell-strong-warn' : '' }}">{{ $student->missing_exams ?? 0 }}</td>
+                                <td><span class="badge {{ ($student->overall_avg ?? 0) >= 85 ? 'badge--active' : (($student->overall_avg ?? 0) >= 75 ? 'badge--draft' : 'badge--fail') }}">{{ $student->overall_avg }}%</span></td>
+                                <td>
+                                    <form method="POST" action="{{ route('subject.deleteStudent', [$subjectId, $student->id]) }}" onsubmit="return confirm('Are you sure you want to unenroll this student?');" style="margin:0;">
+                                        @csrf
+                                        <button type="submit" class="icon-action" title="Unenroll" style="border-color:#f1c3c1;color:#c0463f;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:4px;">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                 <td colspan="5" style="text-align:center;padding:24px;color:var(--ink-500);">No students enrolled in this class yet.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </section>
 
@@ -322,3 +341,4 @@
     });
 </script>
 @endpush
+

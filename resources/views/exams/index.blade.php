@@ -22,7 +22,7 @@
                         <option value="{{ route('exam.viewCreateExam', $subject->id) }}">{{ $subject->name }}</option>
                     @endforeach
                 </select>
-                <button type="button" class="btn btn-primary" onclick="var s=document.getElementById('exam-subject-picker');if(s.value)window.location=s.value;">
+                <button type="button" class="btn btn-primary" onclick="var s=document.getElementById('exam-subject-picker');if(s.value){window.location=s.value;}else{document.getElementById('warningModal').classList.add('is-open');}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     Create New Exam
                 </button>
@@ -50,7 +50,7 @@
         <div class="table-wrap">
             <table class="data-table">
                 <thead>
-                    <tr><th>Exam Title</th><th>Class</th><th>Date &amp; Time</th><th>Questions</th><th>Status</th><th>Actions</th></tr>
+                    <tr><th>Exam Title</th><th>Class</th><th>Date</th><th>Questions</th><th>Status</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
                     @forelse(($exams ?? []) as $exam)
@@ -64,12 +64,6 @@
                                 <div class="flex gap-8">
                                     <a href="{{ route('exam.viewEditExam', $exam->id) }}" class="icon-action" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
                                     <a href="{{ route('exam.viewExamResults', $exam->id) }}" class="icon-action" title="Results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 13l4-4 3 3 5-6"/></svg></a>
-                                    <form method="POST" action="{{ route('exam.submitDeleteExam', $exam->id) }}" onsubmit="return confirm('Are you sure you want to delete this exam?');" style="margin:0;">
-                                        @csrf
-                                        <button type="submit" class="icon-action" title="Delete" style="border-color:#f1c3c1;color:#c0463f;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:4px;">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
-                                        </button>
-                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -97,4 +91,19 @@
         });
     });
 </script>
+@endpush
+
+@push('modals')
+<div class="modal-backdrop" id="warningModal">
+    <div class="modal">
+        <div class="modal__head">
+            <h3 style="font-size:18px; color: var(--ink-900);">Subject Required</h3>
+            <button type="button" class="modal__close" onclick="document.getElementById('warningModal').classList.remove('is-open')">✕</button>
+        </div>
+        <p class="text-sm text-muted mb-20" style="margin-top:8px;">Please select a subject first in the dropdown to create a new exam.</p>
+        <div class="form-actions" style="margin-top:0; padding-top:16px;">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('warningModal').classList.remove('is-open')">Okay</button>
+        </div>
+    </div>
+</div>
 @endpush

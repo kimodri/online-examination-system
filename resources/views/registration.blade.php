@@ -80,6 +80,10 @@
             background-color: #fff;
         }
 
+        .examora-card .form-control.is-invalid {
+            padding-right: 2.5rem !important;
+        }
+
         .examora-card .form-control:focus,
         .examora-card .form-select:focus {
             border-color: var(--teal);

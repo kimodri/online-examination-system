@@ -123,24 +123,6 @@
             color: #fff;
         }
 
-        .btn-outline-signin {
-            border: 1.5px solid var(--teal-dark);
-            color: var(--teal-dark);
-            background-color: transparent;
-            font-weight: 600;
-            font-size: 1.05rem;
-            padding: 0.85rem 1.9rem;
-            border-radius: 0.65rem;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-        .btn-outline-signin:hover {
-            background-color: var(--teal-dark);
-            color: #fff;
-        }
-
         .examora-hero-art {
             width: 100%;
             aspect-ratio: 1 / 1.05;
@@ -187,7 +169,7 @@
                 <nav class="examora-nav d-none d-md-flex">
                     <a href="{{ url('/') }}" class="active">Home</a>
                     <a href="{{ route('about') }}">About</a>
-                    <a href="{{ route('help.center') }}">Help Center</a>
+                    <a href="{{ route('login.viewLogin') }}">Sign In</a>
                 </nav>
             </div>
         </div>
@@ -208,12 +190,9 @@
                         for faculty to create assessments and students to showcase their
                         knowledge.
                     </p>
-                    <div class="d-flex align-items-center gap-3">
+                    <div>
                         <a href="{{ route('registration.viewRegistration') }}" class="btn btn-examora-cta">
-                            Get Started Free
-                        </a>
-                        <a href="{{ route('login.viewLogin') }}" class="btn btn-outline-signin">
-                            Sign In
+                            Create New Account
                         </a>
                     </div>
                 </div>
@@ -231,7 +210,8 @@
         <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
             <span>&copy; 2026 Web Development Project by De Leon, Ferriol, Magan, &amp; Valdez</span>
             <div>
-                <a href="{{ route('terms') }}">Terms of Service &amp; Privacy Policy</a>
+                <a href="{{ route('help.center') }}">Help Center</a>
+                <a href="{{ route('terms') }}">Terms of Service</a>
             </div>
         </div>
     </footer>

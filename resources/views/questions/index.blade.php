@@ -15,24 +15,10 @@
         <div>
             <h1>{{ $examId ? 'Select Exam Questions' : 'Question Bank' }}</h1>
         </div>
-        @if($examId)
-            <div class="tabbar">
-                <button type="button" class="is-active" id="manualSelectTab">Manual Selection</button>
-                <button type="button" id="randomPickTab">Random Pick</button>
-            </div>
-        @endif
+
     </div>
 
-    @if($examId)
-        <div id="random-pick-container" style="display:none;" class="card card-pad mb-20">
-            <h3 style="font-size:17px;margin-bottom:8px;">Random Question Selection</h3>
-            <p class="text-faint text-sm mb-16">Enter the number of questions you want to randomly select from the bank for this class.</p>
-            <div class="flex items-center gap-10">
-                <input type="number" id="random_count" min="1" max="100" placeholder="e.g. 5" style="max-width:120px;height:38px;padding:0 12px;border:1px solid var(--line-soft);border-radius:8px;background:var(--surface-1);color:var(--ink-900);">
-                <button type="button" id="apply-random-btn" class="btn btn-primary">Select Questions</button>
-            </div>
-        </div>
-    @endif
+
 
     <div id="manual-selection-container">
         <div class="flex items-center justify-between mb-16" style="flex-wrap:wrap;gap:10px;">
@@ -80,12 +66,14 @@
             @endforelse
         </div>
 
+        @if(!$questions->isEmpty())
         <div class="flex justify-between items-center mt-20 mb-20">
             <button type="button" class="btn btn-ghost">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg>
                 Load More Questions
             </button>
         </div>
+        @endif
     </div>
 
     @if($examId)
@@ -150,57 +138,6 @@
     checkboxes.forEach(cb => cb.addEventListener('change', refreshCount));
     refreshCount();
 
-    // Tab switching for selection modes
-    const manualTab = document.getElementById('manualSelectTab');
-    const randomTab = document.getElementById('randomPickTab');
-    const manualContainer = document.getElementById('manual-selection-container');
-    const randomContainer = document.getElementById('random-pick-container');
 
-    if (manualTab && randomTab) {
-        manualTab.addEventListener('click', () => {
-            manualTab.classList.add('is-active');
-            randomTab.classList.remove('is-active');
-            if (manualContainer) manualContainer.style.display = '';
-            if (randomContainer) randomContainer.style.display = 'none';
-        });
-
-        randomTab.addEventListener('click', () => {
-            randomTab.classList.add('is-active');
-            manualTab.classList.remove('is-active');
-            if (manualContainer) manualContainer.style.display = 'none';
-            if (randomContainer) randomContainer.style.display = '';
-        });
-    }
-
-    const applyRandomBtn = document.getElementById('apply-random-btn');
-    if (applyRandomBtn) {
-        applyRandomBtn.addEventListener('click', () => {
-            const countInput = document.getElementById('random_count');
-            const count = parseInt(countInput.value, 10);
-            if (isNaN(count) || count <= 0) {
-                alert('Please enter a valid number of questions.');
-                return;
-            }
-
-            let targetUrl = '';
-            let randomParams = new URLSearchParams();
-            randomParams.set('random_count', count);
-            
-            const urlParams = new URLSearchParams(window.location.search);
-            const formFields = ['title', 'starts_date', 'starts_time', 'ends_date', 'ends_time', 'duration', 'instructions'];
-            formFields.forEach(field => {
-                if (urlParams.has(field)) {
-                    randomParams.set(field, urlParams.get(field));
-                }
-            });
-
-            if (examId === 'new') {
-                targetUrl = `/subjects/${subjectId}/exams/create?` + randomParams.toString();
-            } else {
-                targetUrl = `/exams/${examId}/edit?` + randomParams.toString();
-            }
-            window.location.href = targetUrl;
-        });
-    }
 </script>
 @endpush

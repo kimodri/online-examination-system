@@ -78,16 +78,18 @@
             <h1>Your Classes</h1>
             <p class="page-head__subtitle">Manage your active classes and curriculum modules.</p>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <button type="button" id="btn-manage-courses" class="btn btn-outline">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right: 4px; vertical-align: middle; width: 16px; height: 16px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                <span id="manage-btn-text">Manage Classes</span>
-            </button>
-            <button type="button" id="btn-delete-selected" class="btn btn-danger" style="display: none;" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right: 4px; vertical-align: middle; width: 16px; height: 16px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                Delete Selected (<span id="delete-count">0</span>)
-            </button>
-        </div>
+        @if(count($subjects ?? []) > 0)
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button type="button" id="btn-manage-courses" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right: 4px; vertical-align: middle; width: 16px; height: 16px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span id="manage-btn-text">Manage Classes</span>
+                </button>
+                <button type="button" id="btn-delete-selected" class="btn btn-danger" style="display: none;" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right: 4px; vertical-align: middle; width: 16px; height: 16px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                    Delete Selected (<span id="delete-count">0</span>)
+                </button>
+            </div>
+        @endif
     </div>
 
     @if(session('status'))
@@ -116,17 +118,29 @@
                         <span class="subject-card__code">{{ $subject->class_code ?? 'CS000' }}</span>
                         <div class="subject-card__title">{{ $subject->name ?? 'Untitled Class' }}</div>
                         <hr style="border:none;border-top:1px solid var(--line-soft);margin:2px 0 4px;">
-                        <span class="btn btn-outline btn-sm" style="align-self:flex-start;">Manage</span>
+                        <span class="btn btn-outline btn-sm" style="align-self:flex-start;">View</span>
                     </div>
                 </a>
-            @empty
-            @endforelse
+        @empty
+            <div class="card card-pad empty-state-card" style="grid-column: 1 / -1; background: #fff; border: 1px solid var(--line-soft); border-radius: var(--radius-lg, 12px); box-shadow: var(--shadow-card); text-align: center; padding: 56px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--teal-100); color: var(--teal-700); display: flex; align-items: center; justify-content: center; margin-bottom: 4px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 26px; height: 26px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <strong style="font-size: 18px; color: var(--ink-900); font-weight: 700; margin-bottom: 0;">No classes yet</strong>
+                <p style="color: var(--ink-500); font-size: 14.5px; max-width: 440px; margin: 0 0 12px 0; line-height: 1.5;">Initialize your first class for the semester to begin building question banks and creating examinations.</p>
+                <a href="{{ route('subject.viewCreateSubject') }}" class="btn btn-primary" style="text-decoration: none;">
+                    Add a Class
+                </a>
+            </div>
+        @endforelse
 
+        @if(count($subjects ?? []) > 0)
             <a href="{{ route('subject.viewCreateSubject') }}" class="subject-card--new">
                 <div class="plus-circle">+</div>
                 <strong>Add New Class</strong>
                 <p>Click to initialize a new class for the semester.</p>
             </a>
+        @endif
         </div>
     </form>
 
@@ -143,33 +157,37 @@
             let isManagementMode = false;
 
             // Toggle management mode
-            btnManage.addEventListener('click', function (e) {
-                e.preventDefault();
-                isManagementMode = !isManagementMode;
+            if (btnManage) {
+                btnManage.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    isManagementMode = !isManagementMode;
 
-                if (isManagementMode) {
-                    // Enter management mode
-                    manageBtnText.textContent = 'Cancel';
-                    btnManage.classList.remove('btn-outline');
-                    btnManage.classList.add('btn-ghost');
-                    btnDelete.style.display = 'inline-flex';
-                    cardsGrid.classList.add('management-active');
-                    if (newSubjectCard) {
-                        newSubjectCard.style.display = 'none';
+                    if (isManagementMode) {
+                        // Enter management mode
+                        manageBtnText.textContent = 'Cancel';
+                        btnManage.classList.remove('btn-outline');
+                        btnManage.classList.add('btn-ghost');
+                        if (btnDelete) btnDelete.style.display = 'inline-flex';
+                        cardsGrid.classList.add('management-active');
+                        if (newSubjectCard) {
+                            newSubjectCard.style.display = 'none';
+                        }
+                        updateDeleteButtonState();
+                    } else {
+                        // Exit management mode / Cancel
+                        exitManagementMode();
                     }
-                    updateDeleteButtonState();
-                } else {
-                    // Exit management mode / Cancel
-                    exitManagementMode();
-                }
-            });
+                });
+            }
 
             function exitManagementMode() {
                 isManagementMode = false;
-                manageBtnText.textContent = 'Manage Classes';
-                btnManage.classList.add('btn-outline');
-                btnManage.classList.remove('btn-ghost');
-                btnDelete.style.display = 'none';
+                if (manageBtnText) manageBtnText.textContent = 'Manage Classes';
+                if (btnManage) {
+                    btnManage.classList.add('btn-outline');
+                    btnManage.classList.remove('btn-ghost');
+                }
+                if (btnDelete) btnDelete.style.display = 'none';
                 cardsGrid.classList.remove('management-active');
                 if (newSubjectCard) {
                     newSubjectCard.style.display = 'flex';
@@ -211,6 +229,7 @@
             });
 
             function updateDeleteButtonState() {
+                if (!deleteCountSpan || !btnDelete) return;
                 const checkedCount = deleteForm.querySelectorAll('.card-checkbox:checked').length;
                 deleteCountSpan.textContent = checkedCount;
                 if (checkedCount > 0) {
@@ -221,14 +240,16 @@
             }
 
             // Submit batch delete
-            btnDelete.addEventListener('click', function (e) {
-                const checkedCount = deleteForm.querySelectorAll('.card-checkbox:checked').length;
-                if (checkedCount === 0) return;
+            if (btnDelete) {
+                btnDelete.addEventListener('click', function (e) {
+                    const checkedCount = deleteForm.querySelectorAll('.card-checkbox:checked').length;
+                    if (checkedCount === 0) return;
 
-                if (confirm(`Are you sure you want to delete the ${checkedCount} selected class(es)? All exams, questions, and student attempts in these classes will be permanently deleted.`)) {
-                    deleteForm.submit();
-                }
-            });
+                    if (confirm(`Are you sure you want to delete the ${checkedCount} selected class(es)? All exams, questions, and student attempts in these classes will be permanently deleted.`)) {
+                        deleteForm.submit();
+                    }
+                });
+            }
         });
     </script>
 @endsection

@@ -1,6 +1,6 @@
 @extends($role === 'creator' ? 'layouts.faculty' : 'layouts.taker')
 
-@section('title', 'Terms & Privacy')
+@section('title', 'Terms of Service')
 
 @push('styles')
 <style>
@@ -55,7 +55,7 @@
 @section('content')
     <div class="page-head">
         <div>
-            <h1>Terms of Service & Privacy Policy</h1>
+            <h1>Terms of Service</h1>
             <p class="page-head__subtitle">Please read our terms and policy rules for using Examora.</p>
         </div>
     </div>

@@ -8,10 +8,6 @@
             <h1>Hello, Teacher {{ auth()->user()->name ?? '[FirstName of the User]' }}!</h1>
             <p class="page-head__subtitle">Oversee your classes and exams.</p>
         </div>
-        <a href="{{ route('creator.dashboard.export') }}" class="btn btn-outline">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Export All
-        </a>
     </div>
 
     <div class="grid mb-24" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
@@ -103,12 +99,6 @@
                                     <a href="{{ route('exam.viewExamResults', $exam->id) }}" class="icon-action" title="Results">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 13l4-4 3 3 5-6"/></svg>
                                     </a>
-                                    <form method="POST" action="{{ route('exam.submitDeleteExam', $exam->id) }}" onsubmit="return confirm('Are you sure you want to delete this exam?');" style="margin:0;display:inline-block;">
-                                        @csrf
-                                        <button type="submit" class="icon-action" title="Delete" style="border-color:#f1c3c1;color:#c0463f;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:4px;">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
-                                        </button>
-                                    </form>
                                 </div>
                             </td>
                         </tr>

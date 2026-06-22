@@ -109,16 +109,23 @@
         .btn-github:hover { border-color: #fff; color: #fff; }
 
         /* ---------- Footer ---------- */
-        .site-footer { background-color: var(--page-bg); padding: 3.5rem 0 1.5rem; }
-        .site-footer h6 { font-weight: 700; color: var(--navy); font-size: .85rem; margin-bottom: 1rem; }
-        .site-footer a.link { color: var(--text-gray); text-decoration: none; font-size: .9rem; display: block; margin-bottom: .6rem; }
-        .site-footer a.link:hover { color: var(--teal); }
-        .site-footer .brand { font-weight: 800; font-size: 1.3rem; color: var(--navy); margin-bottom: .75rem; display: block; }
-        .site-footer .desc { color: var(--text-gray); font-size: .9rem; max-width: 320px; }
-        .site-footer .socials { display: flex; gap: .75rem; margin-top: 1.25rem; }
-        .site-footer .socials a { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; color: var(--text-gray); }
-        .footer-bottom { border-top: 1px solid var(--border-soft); padding-top: 1.25rem; margin-top: 2.5rem; font-size: .85rem; color: var(--text-gray); }
-        .footer-bottom a { color: var(--navy); font-weight: 600; text-decoration: none; }
+        .examora-footer {
+            background-color: #f7f9fb;
+            border-top: 1px solid var(--border-soft);
+            font-size: 0.85rem;
+            color: var(--text-gray);
+        }
+
+        .examora-footer a {
+            color: var(--navy);
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 1.75rem;
+        }
+
+        .examora-footer a:hover {
+            color: var(--teal);
+        }
     </style>
 </head>
 <body>
@@ -128,14 +135,12 @@
             <a href="{{ url('/') }}" class="examora-logo">
                 <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 38px;">
             </a>
-            <nav class="examora-nav d-none d-md-flex">
-                <a href="{{ url('/') }}">Home</a>
-                <a href="{{ route('about') }}" class="active">About</a>
-                <a href="{{ route('help.center') }}">Help Center</a>
-            </nav>
-            <div>
-                <a href="{{ route('registration.viewRegistration') }}" class="btn btn-examora-signup">Sign up</a>
-                <a href="{{ route('login.viewLogin') }}" class="btn btn-examora-signin">Sign in</a>
+            <div class="d-flex align-items-center">
+                <nav class="examora-nav d-none d-md-flex">
+                    <a href="{{ url('/') }}">Home</a>
+                    <a href="{{ route('about') }}" class="active">About</a>
+                    <a href="{{ route('login.viewLogin') }}">Sign In</a>
+                </nav>
             </div>
         </div>
     </header>
@@ -214,16 +219,15 @@
                     <h2 class="fw-bold mb-1">GROUP THREE</h2>
                     <p class="text-secondary mb-0">This project was developed by Group 3 from BSCS 3-5 for the Web Development course.</p>
                 </div>
-                <a href="mailto:hello@examora.edu" class="btn btn-examora-signup">Join Our Team</a>
             </div>
 
             <div class="row g-4">
                 @php
                     $team = [
-                        ['Andrea Mhar De Leon', 'Quality Assurance & Documentation', 'images/andrea.jpg'],
+                        ['Andrea Mhar De Leon', 'Project Lead & Quality Assurance', 'images/andrea.jpg'],
                         ['Angelica Mae Ferriol', 'Frontend Developer & UI/UX Designer', 'images/angelica.jpg'],
                         ['Kim Audrey Magan', 'Backend Development', 'images/kim.jpg'],
-                        ['Denmar Valdez', 'Database Administrator & Backend Support', 'images/denmar.jpeg'],
+                        ['Denmar Valdez', 'Database & Backend Support', 'images/denmar.jpeg'],
                     ];
                 @endphp
                 @foreach($team as $member)
@@ -246,36 +250,12 @@
 
     </main>
 
-    <footer class="site-footer">
-        <div class="container">
-            <div class="row g-4">
-                <div class="col-md-5">
-                    <span class="brand">Examora</span>
-                    <p class="desc">Empowering academic institutions with precision-driven assessment tools designed for the future of education.</p>
-                    <div class="socials">
-                        <a href="#"><i class="bi bi-globe"></i></a>
-                        <a href="#"><i class="bi bi-globe2"></i></a>
-                        <a href="#"><i class="bi bi-share"></i></a>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6">
-                    <h6>Company</h6>
-                    <a href="{{ route('about') }}" class="link">Our Story</a>
-                    <a href="#" class="link">Careers</a>
-                    <a href="#" class="link">Press Kit</a>
-                    <a href="#" class="link">Contact</a>
-                </div>
-                <div class="col-md-3 col-6">
-                    <h6>Legal</h6>
-                    <a href="{{ route('terms') }}" class="link">Privacy Policy</a>
-                    <a href="{{ route('terms') }}" class="link">Terms of Service</a>
-                    <a href="#" class="link">Security Standards</a>
-                    <a href="#" class="link">Compliance</a>
-                </div>
-            </div>
-            <div class="footer-bottom d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
-                <span>&copy; 2026 Web Development Project by De Leon, Ferriol, Magan, &amp; Valdez</span>
-                <a href="{{ route('terms') }}">Terms of Service &amp; Privacy Policy</a>
+    <footer class="examora-footer py-3">
+        <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <span>&copy; 2026 Web Development Project by De Leon, Ferriol, Magan, &amp; Valdez</span>
+            <div>
+                <a href="{{ route('help.center') }}">Help Center</a>
+                <a href="{{ route('terms') }}">Terms of Service</a>
             </div>
         </div>
     </footer>

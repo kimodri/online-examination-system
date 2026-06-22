@@ -32,12 +32,11 @@
                 <button type="submit" name="status" value="pass" class="{{ request('status') === 'pass' ? 'is-active' : '' }}">Pass</button>
                 <button type="submit" name="status" value="fail" class="{{ request('status') === 'fail' ? 'is-active' : '' }}">Fail</button>
             </div>
-            <span class="text-xs text-faint" style="margin-left:auto;">Showing 1-{{ min(12, ($records->count() ?? 12)) }} of {{ $records->total() ?? 248 }} records</span>
         </form>
 
         <div class="table-wrap">
             <table class="data-table">
-                <thead><tr><th>Subject</th><th>Exam Name</th><th>Date</th><th>Score (%)</th><th>Avg (Class)</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th>Subject</th><th>Exam Name</th><th>Date / Time Taken</th><th>Score (%)</th><th>Status</th><th></th></tr></thead>
                 <tbody>
                     @forelse(($records ?? []) as $r)
                         <tr>
@@ -45,13 +44,12 @@
                             <td>{{ $r->exam_name }}</td>
                             <td class="text-faint">{{ $r->date }}</td>
                             <td class="fw-700" style="color:{{ $r->score_percent < 60 ? 'var(--red-fg)' : 'var(--ink-900)' }};">{{ $r->score_percent }}</td>
-                            <td class="text-faint">{{ $r->class_average }}</td>
                             <td><span class="badge {{ $r->status === 'pass' ? 'badge--active' : 'badge--fail' }}" style="text-transform:uppercase;">{{ $r->status }}</span></td>
                             <td><a href="{{ route('taker.exams.review', $r->attempt_id ?? 1) }}" class="icon-action" title="Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></a></td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align:center;padding:40px;color:var(--ink-400);font-size:13.5px;">
+                            <td colspan="6" style="text-align:center;padding:40px;color:var(--ink-400);font-size:13.5px;">
                                 No exam records yet — complete an assessment to see your results here.
                             </td>
                         </tr>
@@ -60,16 +58,7 @@
             </table>
         </div>
 
-        <div class="flex items-center justify-between mt-16">
-            <span class="text-xs text-faint">Viewing {{ min(6, $records->count() ?? 6) }} of {{ $records->total() ?? 248 }} results</span>
-            <div class="flex gap-6">
-                <button type="button" class="icon-action" title="First"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg></button>
-                <button type="button" class="icon-action" title="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
-                <span class="text-xs fw-700 text-muted" style="padding:0 8px;display:flex;align-items:center;">Page {{ $records->currentPage() ?? 1 }} of {{ $records->lastPage() ?? 42 }}</span>
-                <button type="button" class="icon-action" title="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
-                <button type="button" class="icon-action" title="Last"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg></button>
-            </div>
-        </div>
+
     </div>
 
     <div class="stat-row">
@@ -77,12 +66,6 @@
             <div><div class="stat-tile__label" style="text-transform:uppercase;letter-spacing:.04em;font-size:10px;">Overall Pass Rate</div>
                 <div class="stat-tile__value" style="font-size:24px;color:var(--green-fg);">{{ $summary['pass_rate'] ?? 84.2 }}%</div>
                 <div class="text-xs" style="color:var(--green-fg);">&#8599; +{{ $summary['pass_rate_delta'] ?? 2.4 }}% from last term</div>
-            </div>
-        </div>
-        <div class="stat-tile">
-            <div><div class="stat-tile__label" style="text-transform:uppercase;letter-spacing:.04em;font-size:10px;">Class Average</div>
-                <div class="stat-tile__value" style="font-size:24px;">{{ $summary['class_average'] ?? 76.8 }}</div>
-                <div class="text-xs text-faint">&mdash; Stable performance</div>
             </div>
         </div>
         <div class="stat-tile">

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Terms of Service &amp; Privacy Policy — Examora</title>
+    <title>Terms of Service — Examora</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/examora_favicon_icon.svg') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -64,14 +64,12 @@
             <a href="{{ url('/') }}" class="examora-logo">
                 <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 38px;">
             </a>
-            <nav class="examora-nav d-none d-md-flex">
-                <a href="{{ url('/') }}">Home</a>
-                <a href="{{ route('about') }}">About</a>
-                <a href="{{ route('help.center') }}">Help Center</a>
-            </nav>
-            <div>
-                <a href="{{ route('registration.viewRegistration') }}" class="btn btn-examora-signup">Sign up</a>
-                <a href="{{ route('login.viewLogin') }}" class="btn btn-examora-signin">Sign in</a>
+            <div class="d-flex align-items-center">
+                <nav class="examora-nav d-none d-md-flex">
+                    <a href="{{ url('/') }}">Home</a>
+                    <a href="{{ route('about') }}">About</a>
+                    <a href="{{ route('login.viewLogin') }}">Sign In</a>
+                </nav>
             </div>
         </div>
     </header>
@@ -79,9 +77,9 @@
     <main class="container py-5">
         <div class="legal-card">
             <div class="eyebrow"><i class="bi bi-file-earmark-text"></i> Regulatory Framework</div>
-            <h1>Terms of Service &amp; Privacy Policy</h1>
+            <h1>Terms of Service</h1>
             <div class="legal-meta">
-                <span><i class="bi bi-clock-history"></i> Last Updated: June 22, 2026</span>
+                <span><i class="bi bi-clock-history"></i> Last Updated: June 24, 2026</span>
                 <span class="version-pill">Version 1.0.0</span>
             </div>
             <hr class="my-4" style="border-color: var(--border-soft);">
@@ -147,7 +145,10 @@
 
         <div class="footer-bottom d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
             <span>&copy; 2026 Web Development Project by De Leon, Ferriol, Magan, &amp; Valdez</span>
-            <a href="{{ route('terms') }}">Terms of Service &amp; Privacy Policy</a>
+            <div>
+                <a href="{{ route('help.center') }}" style="color: var(--navy); font-weight: 600; text-decoration: none; margin-right: 1.75rem;">Help Center</a>
+                <a href="{{ route('terms') }}" style="color: var(--navy); font-weight: 600; text-decoration: none;">Terms of Service</a>
+            </div>
         </div>
     </main>
 

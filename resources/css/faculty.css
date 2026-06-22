@@ -896,6 +896,15 @@ textarea::placeholder {
   cursor: pointer;
   font-size: 13.5px;
   color: var(--ink-700);
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.choice-option span {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .choice-option .letter {
@@ -1093,6 +1102,15 @@ textarea::placeholder {
   display: flex;
   gap: 8px;
   align-items: center;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.bank-tile__choice span {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .bank-tile__choice .letter {

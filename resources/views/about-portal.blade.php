@@ -226,7 +226,7 @@
         <div class="team-grid">
             @php
                 $team = [
-                    ['Andrea Mhar De Leon', 'Quality Assurance & Doc', 'images/andrea.jpg'],
+                    ['Andrea Mhar De Leon', 'Project Lead & Quality Assurance', 'images/andrea.jpg'],
                     ['Angelica Mae Ferriol', 'Frontend & UI/UX Designer', 'images/angelica.jpg'],
                     ['Kim Audrey Magan', 'Backend Development', 'images/kim.jpg'],
                     ['Denmar Valdez', 'Database & Backend', 'images/denmar.jpeg'],

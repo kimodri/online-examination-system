@@ -17,7 +17,7 @@
         </div>
         <div class="flex gap-10">
             <a href="{{ route('exam.viewEditExam', $exam->id ?? 1) }}" class="btn btn-ghost">Back to Editor</a>
-            <a href="{{ route('exam.viewExamResults', $exam->id ?? 1) }}" class="btn btn-primary">View Results</a>
+            <a href="{{ route('creator.dashboard') }}" class="btn btn-primary">Back to Home</a>
         </div>
     </div>
 

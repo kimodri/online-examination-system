@@ -104,10 +104,17 @@
         </div>
         <div style="padding:22px 24px;">
             <p class="fw-700 mb-14" style="font-size:15px;">Are you sure you want to submit your exam?</p>
-            <div class="alert-box tone-amber mb-16">
+            
+            <div class="alert-box tone-amber mb-16" id="submitAlertUnanswered" style="display: none;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <div>You have <span id="unansweredCount" class="fw-700">0</span> unanswered questions. Once submitted, you will no longer be able to edit your responses for the <span id="examNameInModal">{{ $attempt->exam_title ?? 'this' }}</span>.</div>
+                <div>You have <span id="unansweredCount" class="fw-700">0</span> unanswered questions. <strong>You must answer all questions before submitting.</strong></div>
             </div>
+            
+            <div class="alert-box tone-amber mb-16" id="submitAlertReady">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div>All questions answered! Once submitted, you will no longer be able to edit your responses for <span id="examNameInModal">{{ $attempt->exam_title ?? 'this exam' }}</span>.</div>
+            </div>
+
             <div class="flex justify-between text-xs fw-700 mb-6"><span class="text-muted" style="text-transform:uppercase;letter-spacing:.04em;">Exam Progress</span><span id="progressPercentLabel">0% Complete</span></div>
             <div class="progress-bar mb-4"><div class="progress-bar__fill" id="progressBar" style="width:0%;"></div></div>
         </div>
@@ -116,7 +123,7 @@
             <form method="POST" action="{{ route('taker.exams.submit', $attemptId) }}" id="finalSubmitForm">
                 @csrf
                 <input type="hidden" name="answers" id="answersPayload">
-                <button type="submit" class="btn" style="background:var(--red-dot);color:#fff;">
+                <button type="submit" class="btn" style="background:var(--red-dot);color:#fff;" id="confirmSubmitBtn">
                     Submit
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </button>
@@ -316,7 +323,19 @@
     function openSubmitModal() {
         const unanswered = Q.length - Object.keys(answers).length;
         const completePct = Math.round((Object.keys(answers).length / Q.length) * 100);
-        document.getElementById('unansweredCount').textContent = unanswered;
+        
+        // Show/hide alert boxes based on unanswered count
+        if (unanswered > 0) {
+            document.getElementById('unansweredCount').textContent = unanswered;
+            document.getElementById('submitAlertUnanswered').style.display = 'flex';
+            document.getElementById('submitAlertReady').style.display = 'none';
+            document.getElementById('confirmSubmitBtn').style.display = 'none'; // hide submit button
+        } else {
+            document.getElementById('submitAlertUnanswered').style.display = 'none';
+            document.getElementById('submitAlertReady').style.display = 'flex';
+            document.getElementById('confirmSubmitBtn').style.display = 'inline-flex'; // show submit button
+        }
+        
         document.getElementById('progressPercentLabel').textContent = completePct + '% Complete';
         document.getElementById('progressBar').style.width = completePct + '%';
         document.getElementById('answersPayload').value = JSON.stringify(answers);

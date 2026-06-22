@@ -48,11 +48,12 @@
                 <input type="text" name="title" value="{{ old('title', request('title', $exam->title ?? '')) }}"
                        placeholder="Untitled Exam"
                        style="border:none;background:transparent;font-size:26px;font-weight:800;color:var(--ink-900);padding:0;width:100%;">
+                @error('title')
+                    <div class="text-xs" style="color:#c0463f; margin-top:4px; font-weight:600;">{{ $message }}</div>
+                @enderror
+                <div id="title-error" class="text-xs" style="color:#c0463f; display:none; margin-top:4px; font-weight:600;">Exam Title is required to publish this exam.</div>
             </div>
-            <button type="button" class="btn btn-primary" id="add-new-question-btn" data-url="{{ route('question.viewCreateQuestion', $subjectId) }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Add New Question
-            </button>
+
         </div>
 
         <div class="card card-pad mb-20">
@@ -246,26 +247,7 @@
             });
         }
 
-        const addQBtn = document.getElementById('add-new-question-btn');
-        if (addQBtn) {
-            addQBtn.addEventListener('click', function() {
-                saveExamDraft();
-                
-                // Get current question IDs from the DOM
-                const qIds = Array.from(document.querySelectorAll('input[name="question_ids[]"]')).map(input => input.value);
-                const redirectUrl = new URL(window.location.href);
-                redirectUrl.searchParams.delete('question_ids[]'); // Clear existing
-                qIds.forEach(id => {
-                    redirectUrl.searchParams.append('question_ids[]', id);
-                });
 
-                // Target URL for Create Question
-                const targetUrl = new URL(this.dataset.url, window.location.origin);
-                targetUrl.searchParams.set('redirect_to', redirectUrl.toString());
-                
-                window.location.href = targetUrl.toString();
-            });
-        }
 
         // Save draft and update redirect_to on edit question links
         if (list) {
@@ -290,6 +272,51 @@
                 }
             });
         }
+
+        // Submit validation to prevent publishing with empty title or no questions
+        const form = document.getElementById('exam-builder-form');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                const submitter = e.submitter;
+                if (submitter && submitter.value === 'publish') {
+                    const titleInput = form.querySelector('input[name="title"]');
+                    const titleError = document.getElementById('title-error');
+                    if (titleInput && !titleInput.value.trim()) {
+                        e.preventDefault();
+                        if (titleError) {
+                            titleError.style.display = 'block';
+                        }
+                        titleInput.focus();
+                    } else {
+                        if (titleError) {
+                            titleError.style.display = 'none';
+                        }
+
+                        // Check if there are questions
+                        const questionCount = form.querySelectorAll('input[name="question_ids[]"]').length;
+                        if (questionCount === 0) {
+                            e.preventDefault();
+                            document.getElementById('noQuestionsModal').classList.add('is-open');
+                        }
+                    }
+                }
+            });
+        }
     });
 </script>
+@endpush
+
+@push('modals')
+<div class="modal-backdrop" id="noQuestionsModal">
+    <div class="modal">
+        <div class="modal__head">
+            <h3 style="font-size:18px; color: var(--ink-900);">Questions Required</h3>
+            <button type="button" class="modal__close" onclick="document.getElementById('noQuestionsModal').classList.remove('is-open')">✕</button>
+        </div>
+        <p class="text-sm text-muted mb-20" style="margin-top:8px;">You cannot publish an exam if there are no questions added. Please add or select at least one question first.</p>
+        <div class="form-actions" style="margin-top:0; padding-top:16px;">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('noQuestionsModal').classList.remove('is-open')">Okay</button>
+        </div>
+    </div>
+</div>
 @endpush

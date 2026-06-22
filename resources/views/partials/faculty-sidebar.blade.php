@@ -29,8 +29,8 @@
     </nav>
 
     <div class="sidebar__footer">
-        <a href="{{ Route::has('help.center') ? route('help.center') : '#' }}"
-           class="nav-link {{ request()->routeIs('help.center') ? 'is-active' : '' }}">
+        <a href="{{ Route::has('help.center.portal') ? route('help.center.portal') : '#' }}"
+           class="nav-link {{ request()->routeIs('help.center.portal') ? 'is-active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"/>

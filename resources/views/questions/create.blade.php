@@ -29,13 +29,13 @@
                 <label>Choices</label>
                 <div class="flex-col gap-10">
                     @foreach(['A', 'B', 'C', 'D'] as $letter)
-                        <div class="choice-option" style="cursor:default;">
-                            <span class="letter">{{ $letter }}</span>
-                            <input type="text" name="choices[{{ $letter }}]" placeholder="Choice {{ $letter }}" value="{{ old('choices.'.$letter) }}"
-                                   style="border:none;padding:0;box-shadow:none;flex:1;" required>
-                            <label class="flex items-center gap-6 text-xs text-faint" style="cursor:pointer;white-space:nowrap;">
+                        <div class="choice-option" style="cursor:default; align-items: stretch;">
+                            <span class="letter" style="align-self: center;">{{ $letter }}</span>
+                            <textarea name="choices[{{ $letter }}]" placeholder="Choice {{ $letter }}"
+                                      style="border:none;padding:0;box-shadow:none;flex:1;resize:none;height:auto;min-height:unset;background:transparent;outline:none;overflow:hidden;"
+                                      rows="1" required>{{ old('choices.'.$letter) }}</textarea>
+                            <label class="flex items-center gap-6 text-xs text-faint" style="cursor:pointer;white-space:nowrap;align-self: center;">
                                 <input type="radio" name="correct_choice" value="{{ $letter }}" {{ old('correct_choice') === $letter ? 'checked' : '' }} required>
-                                Correct
                             </label>
                         </div>
                     @endforeach
@@ -50,3 +50,19 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const textareas = document.querySelectorAll('.choice-option textarea');
+        textareas.forEach(textarea => {
+            const autoResize = () => {
+                textarea.style.height = 'auto';
+                textarea.style.height = textarea.scrollHeight + 'px';
+            };
+            textarea.addEventListener('input', autoResize);
+            autoResize();
+        });
+    });
+</script>
+@endpush

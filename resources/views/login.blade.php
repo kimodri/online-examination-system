@@ -36,6 +36,12 @@
             max-width: 480px;
         }
 
+        @media (max-width: 480px) {
+            .examora-card {
+                padding: 1.5rem 1.25rem;
+            }
+        }
+
         .examora-card h1 {
             font-weight: 700;
             font-size: 1.5rem;
@@ -64,6 +70,19 @@
             border-radius: 0.5rem;
             padding: 0.65rem 0.9rem;
             background-color: #fff;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .examora-card .form-control.is-invalid {
+            padding-right: 2.5rem !important;
+        }
+
+        .examora-card .form-control::placeholder {
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
         }
 
         .examora-card .form-control:focus {
@@ -140,7 +159,7 @@
                         @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
-                    <div class="mb-3">
+                    <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <label for="password" class="form-label mb-0">Password</label>
                             <a href="#" class="forgot-link">Forgot?</a>
@@ -150,16 +169,11 @@
                         @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
-                    <div class="mb-4 form-check">
-                        <input type="checkbox" id="remember" name="remember" class="form-check-input" value="1">
-                        <label for="remember" class="form-check-label">Remember this device</label>
-                    </div>
-
                     <button type="submit" class="btn btn-examora-signin w-100">Sign In</button>
                 </form>
 
                 <p class="text-center examora-footer-link mt-4 mb-0">
-                    New to Examora? <a href="{{ route('registration.viewRegistration') }}">Join the classroom</a>
+                    New to Examora? <a href="{{ route('registration.viewRegistration') }}">Create Account</a>
                 </p>
             </div>
         </div>

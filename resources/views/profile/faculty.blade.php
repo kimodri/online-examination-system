@@ -50,7 +50,7 @@
     <div class="card" style="overflow:hidden;">
         <div class="list-header-bar">
             <span class="title">Current Classes List</span>
-            <a href="{{ route('subject.viewAllSubjects') }}" class="text-xs fw-700" style="color:var(--teal-700);">View Schedule</a>
+            <a href="{{ route('subject.viewAllSubjects') }}" class="text-xs fw-700" style="color:var(--teal-700);">View Classes</a>
         </div>
         @forelse(($classes ?? []) as $class)
             <div class="class-list-row accent-{{ ($loop->index % 4) + 1 }}">
