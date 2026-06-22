@@ -135,19 +135,28 @@ class PageController extends Controller
     // Static public pages (no auth required)
     public function helpCenter()
     {
-        if (Auth::check()) {
-            return view('help-center-portal', ['role' => Auth::user()->role]);
-        }
         return view('help-center');
+    }
+
+    // Portal Help Center (auth required)
+    public function portalHelpCenter()
+    {
+        return view('help-center-portal', ['role' => Auth::user()->role]);
     }
 
     public function about()
     {
+        if (Auth::check()) {
+            return view('about-portal', ['role' => Auth::user()->role]);
+        }
         return view('about');
     }
 
     public function terms()
     {
+        if (Auth::check()) {
+            return view('terms-portal', ['role' => Auth::user()->role]);
+        }
         return view('terms');
     }
 }
