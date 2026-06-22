@@ -39,9 +39,21 @@ class ExamController extends Controller
                     ->where('exam_id', $exam->id)
                     ->count();
 
-                $exam->datetime = $exam->starts_at
-                    ? Carbon::parse($exam->starts_at)->format('M d, Y · h:i A')
-                    : 'TBA';
+                $starts = $exam->starts_at ? Carbon::parse($exam->starts_at) : null;
+                $ends = $exam->ends_at ? Carbon::parse($exam->ends_at) : null;
+                if ($starts && $ends) {
+                    if ($starts->format('Y-m-d') === $ends->format('Y-m-d')) {
+                        $exam->datetime = $starts->format('M d, Y');
+                    } else {
+                        $exam->datetime = $starts->format('M d, Y') . ' – ' . $ends->format('M d, Y');
+                    }
+                } elseif ($starts) {
+                    $exam->datetime = $starts->format('M d, Y') . ' – TBA';
+                } elseif ($ends) {
+                    $exam->datetime = 'TBA – ' . $ends->format('M d, Y');
+                } else {
+                    $exam->datetime = 'TBA';
+                }
 
                 $exam->display_status = \App\Support\ExamStatus::for($exam);
 
@@ -647,7 +659,7 @@ class ExamController extends Controller
         $attempt->duration_minutes = $exam->duration_minutes;
 
         $startedAt = Carbon::parse($attempt->started_at);
-        $elapsedSeconds = now()->diffInSeconds($startedAt);
+        $elapsedSeconds = now()->timestamp - $startedAt->timestamp;
         $totalSeconds = $exam->duration_minutes * 60;
         $remainingSeconds = max(0, $totalSeconds - $elapsedSeconds);
 
@@ -744,6 +756,25 @@ class ExamController extends Controller
             if (is_array($decoded)) {
                 $answers = $decoded;
             }
+        }
+
+        $exam = DB::table('exams')->find($attempt->exam_id);
+        $startedAt = Carbon::parse($attempt->started_at);
+        $elapsedSeconds = now()->timestamp - $startedAt->timestamp;
+        $totalSeconds = $exam->duration_minutes * 60;
+        $remainingSeconds = max(0, $totalSeconds - $elapsedSeconds);
+
+        $totalQuestions = count($examQuestions);
+        $nonNullAnswersCount = 0;
+        foreach ($examQuestions as $index => $questionId) {
+            if (isset($answers[$index]) && $answers[$index] !== null && $answers[$index] !== '') {
+                $nonNullAnswersCount++;
+            }
+        }
+
+        if ($remainingSeconds > 0 && $nonNullAnswersCount < $totalQuestions) {
+            return redirect()->route('taker.exams.live', $attemptId)
+                ->with('error', 'You must answer all questions before submitting.');
         }
 
         foreach ($examQuestions as $index => $questionId) {
