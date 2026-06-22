@@ -241,7 +241,7 @@ class DashboardController extends Controller
         $records->getCollection()->transform(function ($r) {
             $r->score_percent = round(($r->score / ($r->total_questions ?: 1)) * 100);
             $r->status = $r->score_percent >= 50 ? 'pass' : 'fail';
-            $r->date = Carbon::parse($r->submitted_at)->format('M d, Y');
+            $r->date = Carbon::parse($r->submitted_at)->format('M d, Y · h:i A');
             
             $classAvg = DB::table('exam_attempts')
                 ->where('exam_id', $r->exam_id)
@@ -330,7 +330,7 @@ class DashboardController extends Controller
         $records->transform(function ($r) {
             $r->score_percent = round(($r->score / ($r->total_questions ?: 1)) * 100);
             $r->status = $r->score_percent >= 50 ? 'pass' : 'fail';
-            $r->date = Carbon::parse($r->submitted_at)->format('M d, Y');
+            $r->date = Carbon::parse($r->submitted_at)->format('M d, Y · h:i A');
             
             $classAvg = DB::table('exam_attempts')
                 ->where('exam_id', $r->exam_id)
@@ -352,7 +352,7 @@ class DashboardController extends Controller
 
         $callback = function () use ($records) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, ['Subject', 'Class Code', 'Exam Name', 'Date', 'Score (%)', 'Class Average', 'Status']);
+            fputcsv($file, ['Subject', 'Class Code', 'Exam Name', 'Date / Time Taken', 'Score (%)', 'Class Average', 'Status']);
 
             foreach ($records as $r) {
                 fputcsv($file, [
