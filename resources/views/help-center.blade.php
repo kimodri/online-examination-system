@@ -23,14 +23,55 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             color: var(--navy);
             background-color: var(--page-bg);
+            margin: 0;
+            padding-top: 73px; /* Header offset */
         }
 
-        .examora-header { border-bottom: 1px solid var(--border-soft); background: #fff; }
+        .examora-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            border-bottom: 1px solid var(--border-soft);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .examora-header.scrolled {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding-top: 0.6rem !important;
+            padding-bottom: 0.6rem !important;
+            box-shadow: 0 4px 30px rgba(0, 32, 69, 0.08);
+            border-bottom-color: rgba(0, 32, 69, 0.05);
+        }
         .examora-logo { font-weight: 800; font-size: 1.4rem; color: var(--navy); text-decoration: none; }
         .examora-nav a { color: #aab0b8; text-decoration: none; font-weight: 500; font-size: .95rem; padding-bottom: .35rem; margin-right: 1.75rem; border-bottom: 2px solid transparent; }
         .examora-nav a.active { color: var(--teal); border-bottom-color: var(--teal); }
-        .btn-examora-signin { background-color: var(--teal-dark); color: #fff; border: none; font-weight: 600; padding: .55rem 1.4rem; border-radius: .4rem; }
-        .btn-examora-signin:hover { background-color: var(--navy); color: #fff; }
+        .examora-nav a:hover { color: var(--teal); border-bottom-color: var(--teal); }
+        .examora-nav:hover a.active:not(:hover) { color: #aab0b8; border-bottom-color: transparent; }
+        .btn-examora-signin {
+            background-color: var(--teal-dark);
+            color: #fff !important;
+            border: none;
+            font-weight: 600;
+            padding: 0.55rem 1.45rem;
+            border-radius: 0.5rem;
+            font-size: 0.92rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(11, 104, 118, 0.15);
+            display: inline-block;
+        }
+
+        .btn-examora-signin:hover {
+            background-color: var(--navy);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 32, 69, 0.2);
+        }
         .btn-examora-signup { background-color: var(--gold); color: #fff; border: none; font-weight: 600; padding: .55rem 1.4rem; border-radius: .4rem; margin-right: .6rem; }
         .btn-examora-signup:hover { background-color: var(--gold-hover); color: #fff; }
 
@@ -95,11 +136,13 @@
                 <img src="{{ asset('images/examora_logo_header.png') }}" alt="Examora Logo" style="height: 38px;">
             </a>
             <div class="d-flex align-items-center">
-                <nav class="examora-nav d-none d-md-flex">
-                    <a href="{{ url('/') }}">Home</a>
-                    <a href="{{ route('about') }}">About</a>
-                    <a href="{{ route('login.viewLogin') }}">Sign In</a>
+                <nav class="examora-nav d-none d-md-flex align-items-center">
+                    <a href="{{ url('/#about') }}" class="mb-0">About</a>
+                    <a href="{{ url('/#help-center') }}" class="active mb-0">Help Center</a>
                 </nav>
+                <div class="ms-3 d-none d-md-block">
+                    <a href="{{ route('login.viewLogin') }}" class="btn-examora-signin text-decoration-none">Sign In</a>
+                </div>
             </div>
         </div>
     </header>
@@ -123,7 +166,7 @@
                 <div class="still-need-help">
                     <h3>Still need help?</h3>
                     <p>Our support team is available 24/7 for critical exam issues.</p>
-                    <a href="mailto:support@examora.edu" class="btn btn-contact">
+                    <a href="mailto:andreamhar.deleon030@gmail.com" class="btn btn-contact">
                         <i class="bi bi-question-circle me-1"></i> Contact Support
                     </a>
                 </div>
@@ -184,10 +227,10 @@
             </div>
             <div class="col-md-4">
                 <div class="resource-card">
-                    <i class="bi bi-people"></i>
-                    <h3>Community Forum</h3>
-                    <p>Discuss best practices with other educators and students.</p>
-                    <a href="#">Join Discussion &rarr;</a>
+                    <i class="bi bi-discord"></i>
+                    <h3>Community Discord</h3>
+                    <p>Join our Discord server to connect with fellow students and educators.</p>
+                    <a href="https://discord.gg/q4f38mN7">Join Discord Server &rarr;</a>
                 </div>
             </div>
         </section>
@@ -198,7 +241,7 @@
         <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
             <span>&copy; 2026 Web Development Project by De Leon, Ferriol, Magan, &amp; Valdez</span>
             <div>
-                <a href="{{ route('help.center') }}">Help Center</a>
+                <a href="{{ url('/#help-center') }}">Help Center</a>
                 <a href="{{ route('terms') }}">Terms of Service</a>
             </div>
         </div>
@@ -228,6 +271,20 @@
             });
             noResults.classList.toggle('d-none', visibleCount !== 0);
         });
+
+        // Header scroll effect
+        const header = document.querySelector('.examora-header');
+        if (header) {
+            const handleScroll = () => {
+                if (window.scrollY > 20) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            };
+            window.addEventListener('scroll', handleScroll);
+            handleScroll();
+        }
     </script>
 </body>
 </html>

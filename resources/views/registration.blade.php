@@ -175,5 +175,35 @@
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const email = document.getElementById('email');
+            const password = document.getElementById('password');
+            const confirmation = document.getElementById('password_confirmation');
+
+            function handlePasswordChange() {
+                if (password.value === confirmation.value && password.value !== '') {
+                    password.classList.remove('is-invalid');
+                    confirmation.classList.remove('is-invalid');
+                    const feedback = password.parentNode.querySelector('.invalid-feedback');
+                    if (feedback) {
+                        feedback.style.display = 'none';
+                    }
+                }
+            }
+
+            function handleEmailChange() {
+                email.classList.remove('is-invalid');
+                const feedback = email.parentNode.querySelector('.invalid-feedback');
+                if (feedback) {
+                    feedback.style.display = 'none';
+                }
+            }
+
+            password.addEventListener('input', handlePasswordChange);
+            confirmation.addEventListener('input', handlePasswordChange);
+            email.addEventListener('input', handleEmailChange);
+        });
+    </script>
 </body>
 </html>

@@ -128,10 +128,14 @@ class DashboardController extends Controller
                     continue;
                 }
 
+                $startsAt = $exam->starts_at ? Carbon::parse($exam->starts_at) : null;
+                if ($startsAt && Carbon::now()->lt($startsAt)) {
+                    continue;
+                }
+
                 $qCount   = DB::table('exam_questions')->where('exam_id', $exam->id)->count();
                 $now2     = Carbon::now();
                 $endsAt   = $exam->ends_at   ? Carbon::parse($exam->ends_at)   : null;
-                $startsAt = $exam->starts_at  ? Carbon::parse($exam->starts_at) : null;
 
                 // window label
                 if ($startsAt && $endsAt) {

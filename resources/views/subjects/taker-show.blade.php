@@ -77,7 +77,7 @@
             <div class="tabbar">
                 <button type="button" class="is-active" data-filter="all">All</button>
                 <button type="button" data-filter="active">Active</button>
-                <button type="button" data-filter="closed">Completed</button>
+                <button type="button" data-filter="completed">Completed</button>
                 <button type="button" data-filter="overdue">Overdue</button>
             </div>
         </div>
@@ -89,11 +89,13 @@
                         <tr data-status="{{ $exam->status }}">
                             <td class="cell-title">{{ $exam->title }}</td>
                             <td class="text-faint">{{ $exam->window_label }}</td>
-                            <td><span class="badge badge--{{ $exam->status === 'overdue' ? 'fail' : ($exam->status === 'active' ? 'active' : 'closed') }}"><span class="dot"></span>{{ ucfirst($exam->status) }}</span></td>
+                            <td><span class="badge badge--{{ $exam->status === 'overdue' ? 'fail' : ($exam->status === 'active' ? 'active' : ($exam->status === 'scheduled' ? 'scheduled' : ($exam->status === 'completed' ? 'completed' : 'closed'))) }}"><span class="dot"></span>{{ ucfirst($exam->status) }}</span></td>
                             <td>{{ $exam->score_label ?? '—' }}</td>
                             <td>
                                 @if($exam->status === 'active')
                                     <a href="{{ route('taker.exams.instructions', $exam->exam_id) }}" class="btn btn-primary btn-sm">Take Exam</a>
+                                @elseif($exam->status === 'scheduled')
+                                    <button class="btn btn-ghost btn-sm" disabled>Locked</button>
                                 @elseif($exam->attempt_id ?? null)
                                     <a href="{{ route('taker.exams.result', $exam->attempt_id) }}" class="btn btn-outline btn-sm">View Result</a>
                                 @else

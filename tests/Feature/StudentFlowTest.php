@@ -619,4 +619,160 @@ class StudentFlowTest extends TestCase
         DB::table('subjects')->where('id', $subjectId)->delete();
         DB::table('users')->whereIn('id', [$studentId, $creatorId])->delete();
     }
+
+    public function test_scheduled_and_completed_exam_handling(): void
+    {
+        // 1. Register student
+        $studentEmail = 'studenttest_sch_' . uniqid() . '@iskolarngbayan.pup.edu.ph';
+        $studentId = DB::table('users')->insertGetId([
+            'name' => 'Sch Student',
+            'email' => $studentEmail,
+            'password' => Hash::make('password123'),
+            'role' => 'taker',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // 2. Create creator
+        $creatorEmail = 'creator_sch_' . uniqid() . '@iskolarngbayan.pup.edu.ph';
+        $creatorId = DB::table('users')->insertGetId([
+            'name' => 'Sch Creator',
+            'email' => $creatorEmail,
+            'password' => Hash::make('password123'),
+            'role' => 'creator',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // 3. Create subject
+        $classCode = 'CS_SCH_' . strtoupper(uniqid());
+        $subjectId = DB::table('subjects')->insertGetId([
+            'creator_id' => $creatorId,
+            'name' => 'Scheduling Logic Subject',
+            'class_code' => $classCode,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Enroll student
+        DB::table('enrollments')->insert([
+            'subject_id' => $subjectId,
+            'taker_id' => $studentId,
+            'enrolled_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // 4. Create a scheduled exam (starts 1 day in the future)
+        $scheduledExamId = DB::table('exams')->insertGetId([
+            'subject_id' => $subjectId,
+            'creator_id' => $creatorId,
+            'title' => 'Scheduled TOC Quiz',
+            'duration_minutes' => 30,
+            'status' => 'published',
+            'starts_at' => now()->addDay(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $studentModel = \App\Models\User::find($studentId);
+
+        // A. Assert student cannot get instructions
+        $instructionsResponse = $this->actingAs($studentModel)
+            ->get(route('taker.exams.instructions', $scheduledExamId));
+        $instructionsResponse->assertStatus(403);
+
+        // B. Assert student cannot start the exam
+        $startResponse = $this->actingAs($studentModel)
+            ->post(route('taker.exams.start', $scheduledExamId));
+        $startResponse->assertStatus(403);
+
+        // C. Assert student dashboard does not display it in active exams list
+        $dashboardResponse = $this->actingAs($studentModel)
+            ->get(route('taker.dashboard'));
+        $dashboardResponse->assertStatus(200);
+        $activeExams = $dashboardResponse->viewData('activeExams');
+        $this->assertFalse($activeExams->contains('id', $scheduledExamId));
+
+        // D. Create a completed exam
+        $completedExamId = DB::table('exams')->insertGetId([
+            'subject_id' => $subjectId,
+            'creator_id' => $creatorId,
+            'title' => 'Completed TOC Quiz',
+            'duration_minutes' => 30,
+            'status' => 'published',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $attemptId = DB::table('exam_attempts')->insertGetId([
+            'exam_id' => $completedExamId,
+            'taker_id' => $studentId,
+            'score' => 5,
+            'total_questions' => 5,
+            'status' => 'submitted',
+            'started_at' => now()->subMinutes(10),
+            'submitted_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // E. Assert that Completed exam is displayed on taker exams index and subject details with status "completed" not "closed"
+        $myExamsResponse = $this->actingAs($studentModel)
+            ->get(route('taker.exams.index'));
+        $myExamsResponse->assertStatus(200);
+        $allExamsMy = $myExamsResponse->viewData('allExams');
+        $completedMy = $allExamsMy->firstWhere('id', $completedExamId);
+        $this->assertNotNull($completedMy);
+        $this->assertEquals('completed', $completedMy->status);
+
+        $subjectShowResponse = $this->actingAs($studentModel)
+            ->get(route('taker.subjects.show', $subjectId));
+        $subjectShowResponse->assertStatus(200);
+        $allExamsSub = $subjectShowResponse->viewData('allExams');
+        $completedSub = $allExamsSub->firstWhere('id', $completedExamId);
+        $this->assertNotNull($completedSub);
+        $this->assertEquals('completed', $completedSub->status);
+
+        // Clean up
+        DB::table('exam_attempts')->where('id', $attemptId)->delete();
+        DB::table('exams')->whereIn('id', [$scheduledExamId, $completedExamId])->delete();
+        DB::table('enrollments')->where('subject_id', $subjectId)->delete();
+        DB::table('subjects')->where('id', $subjectId)->delete();
+        DB::table('users')->whereIn('id', [$studentId, $creatorId])->delete();
+    }
+
+    public function test_registration_and_login_validation_messages(): void
+    {
+        // 1. Create a user to cause a duplicate email
+        $duplicateEmail = 'duplicate_' . uniqid() . '@iskolarngbayan.pup.edu.ph';
+        $userId = DB::table('users')->insertGetId([
+            'name' => 'Existing User',
+            'email' => $duplicateEmail,
+            'password' => Hash::make('password123'),
+            'role' => 'taker',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // 2. Try registering with the duplicate email, assert "account already exists"
+        $registerResponse = $this->post(route('registration.submitRegistration'), [
+            'name' => 'New User',
+            'email' => $duplicateEmail,
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+        $registerResponse->assertSessionHasErrors(['email' => 'account already exists']);
+
+        // 3. Try logging in with invalid credentials, assert "wrong credentials. try again"
+        $loginResponse = $this->post(route('login.submitLogin'), [
+            'email' => $duplicateEmail,
+            'password' => 'wrongpassword',
+        ]);
+        $loginResponse->assertSessionHasErrors(['email' => 'wrong credentials. try again']);
+        $loginResponse->assertSessionHasErrors(['password' => 'wrong credentials. try again']);
+
+        // Clean up
+        DB::table('users')->where('id', $userId)->delete();
+    }
 }

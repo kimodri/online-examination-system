@@ -52,7 +52,13 @@
             border-radius: 1rem;
             padding: 2.25rem 2rem;
             height: 100%;
+            display: flex;
+            flex-direction: column;
             transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .role-actions {
+            margin-top: auto;
         }
 
         .role-card:hover {
@@ -227,23 +233,25 @@
                         <li><i class="bi bi-check-lg"></i> Student Identity Verification</li>
                     </ul>
 
-                    @if ($authedMode)
-                        {{-- Flow B: finalize role on an already-registered, logged-in account. --}}
-                        <form method="POST" action="{{ route('role.choose') }}">
-                            @csrf
-                            <input type="hidden" name="role" value="creator">
-                            <button type="submit" class="btn btn-role">Join as Faculty</button>
-                        </form>
-                    @else
-                        {{-- Flow A: guest picks the role first, then chooses Log In or Register. --}}
-                        <button type="button" class="btn btn-role" onclick="document.getElementById('choice-creator').classList.toggle('open')">
-                            Join as Faculty
-                        </button>
-                        <div id="choice-creator" class="role-choice">
-                            <a href="{{ route('login.viewLogin') }}" class="choice-login">Log In</a>
-                            <a href="{{ route('registration.viewRegistration', ['role' => 'creator']) }}" class="choice-register">Register</a>
-                        </div>
-                    @endif
+                    <div class="role-actions">
+                        @if ($authedMode)
+                            {{-- Flow B: finalize role on an already-registered, logged-in account. --}}
+                            <form method="POST" action="{{ route('role.choose') }}">
+                                @csrf
+                                <input type="hidden" name="role" value="creator">
+                                <button type="submit" class="btn btn-role">Join as Faculty</button>
+                            </form>
+                        @else
+                            {{-- Flow A: guest picks the role first, then chooses Log In or Register. --}}
+                            <button type="button" class="btn btn-role" onclick="document.getElementById('choice-creator').classList.toggle('open')">
+                                Join as Faculty
+                            </button>
+                            <div id="choice-creator" class="role-choice">
+                                <a href="{{ route('login.viewLogin') }}" class="choice-login">Log In</a>
+                                <a href="{{ route('registration.viewRegistration', ['role' => 'creator']) }}" class="choice-register">Register</a>
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
 
@@ -263,21 +271,23 @@
                         <li><i class="bi bi-check-lg"></i> Secure Academic Record Storage</li>
                     </ul>
 
-                    @if ($authedMode)
-                        <form method="POST" action="{{ route('role.choose') }}">
-                            @csrf
-                            <input type="hidden" name="role" value="taker">
-                            <button type="submit" class="btn btn-role taker">Join as Student</button>
-                        </form>
-                    @else
-                        <button type="button" class="btn btn-role taker" onclick="document.getElementById('choice-taker').classList.toggle('open')">
-                            Join as Student
-                        </button>
-                        <div id="choice-taker" class="role-choice">
-                            <a href="{{ route('login.viewLogin') }}" class="choice-login">Log In</a>
-                            <a href="{{ route('registration.viewRegistration', ['role' => 'taker']) }}" class="choice-register">Register</a>
-                        </div>
-                    @endif
+                    <div class="role-actions">
+                        @if ($authedMode)
+                            <form method="POST" action="{{ route('role.choose') }}">
+                                @csrf
+                                <input type="hidden" name="role" value="taker">
+                                <button type="submit" class="btn btn-role taker">Join as Student</button>
+                            </form>
+                        @else
+                            <button type="button" class="btn btn-role taker" onclick="document.getElementById('choice-taker').classList.toggle('open')">
+                                Join as Student
+                            </button>
+                            <div id="choice-taker" class="role-choice">
+                                <a href="{{ route('login.viewLogin') }}" class="choice-login">Log In</a>
+                                <a href="{{ route('registration.viewRegistration', ['role' => 'taker']) }}" class="choice-register">Register</a>
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>

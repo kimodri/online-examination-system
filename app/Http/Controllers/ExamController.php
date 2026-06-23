@@ -513,13 +513,16 @@ class ExamController extends Controller
                 $startsAt = $exam->starts_at ? Carbon::parse($exam->starts_at) : null;
 
                 $isClosed = $endsAt && $now->greaterThan($endsAt);
+                $isScheduled = $startsAt && $now->lessThan($startsAt);
 
                 if ($hasSubmitted) {
-                    $status = 'closed';
+                    $status = 'completed';
                     $score_label = round(($attempt->score / ($attempt->total_questions ?: 1)) * 100) . '%';
                 } else {
                     $score_label = '—';
-                    if ($isClosed) {
+                    if ($isScheduled) {
+                        $status = 'scheduled';
+                    } elseif ($isClosed) {
                         $status = 'overdue';
                     } else {
                         $status = 'active';
@@ -585,6 +588,10 @@ class ExamController extends Controller
 
         if (!$exam) abort(404);
 
+        if ($exam->starts_at && Carbon::now()->lt(Carbon::parse($exam->starts_at))) {
+            abort(403, 'This exam has not started yet.');
+        }
+
         $enrolled = DB::table('enrollments')
             ->where('subject_id', $exam->subject_id)
             ->where('taker_id', Auth::id())
@@ -612,6 +619,10 @@ class ExamController extends Controller
             ->first();
 
         if (!$exam) abort(404);
+
+        if ($exam->starts_at && Carbon::now()->lt(Carbon::parse($exam->starts_at))) {
+            abort(403, 'This exam has not started yet.');
+        }
 
         $enrolled = DB::table('enrollments')
             ->where('subject_id', $exam->subject_id)

@@ -590,13 +590,15 @@ button {
 }
 
 .badge--active,
-.badge--published {
+.badge--published,
+.badge--completed {
   background: var(--green-bg);
   color: var(--green-fg);
 }
 
 .badge--active .dot,
-.badge--published .dot {
+.badge--published .dot,
+.badge--completed .dot {
   background: var(--green-dot);
 }
 

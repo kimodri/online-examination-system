@@ -450,13 +450,16 @@ class SubjectController extends Controller
             $startsAt = $exam->starts_at ? Carbon::parse($exam->starts_at) : null;
 
             $isClosed = $endsAt && $now->greaterThan($endsAt);
+            $isScheduled = $startsAt && $now->lessThan($startsAt);
 
             if ($hasSubmitted) {
-                $status = 'closed';
+                $status = 'completed';
                 $score_label = round(($attempt->score / ($attempt->total_questions ?: 1)) * 100) . '%';
             } else {
                 $score_label = '—';
-                if ($isClosed) {
+                if ($isScheduled) {
+                    $status = 'scheduled';
+                } elseif ($isClosed) {
                     $status = 'overdue';
                 } else {
                     $status = 'active';
