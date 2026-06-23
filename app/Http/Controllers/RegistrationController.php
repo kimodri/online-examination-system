@@ -26,7 +26,7 @@ class RegistrationController extends Controller
             'email'    => 'required|string|email|max:255|ends_with:@iskolarngbayan.pup.edu.ph|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
         ], [
-            'email.unique' => 'account already exists',
+            'email.unique' => 'Account already exists.',
         ]);
 
         // Insert to database using the Query Builder and obtain the ID.

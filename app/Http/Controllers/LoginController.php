@@ -44,8 +44,7 @@ class LoginController extends Controller
 
         // Generic failure — never reveal which field was wrong.
         throw ValidationException::withMessages([
-            'email' => 'wrong credentials. try again',
-            'password' => 'wrong credentials. try again',
+            'email' => 'Wrong credentials. Try again.',
         ]);
     }
 

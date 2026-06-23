@@ -160,10 +160,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <label for="password" class="form-label mb-0">Password</label>
-                            <a href="#" class="forgot-link">Forgot?</a>
-                        </div>
+                        <label for="password" class="form-label">Password</label>
                         <input type="password" id="password" name="password"
                                class="form-control @error('password') is-invalid @enderror" required>
                         @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -178,5 +175,34 @@
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const email = document.getElementById('email');
+            const password = document.getElementById('password');
+
+            function clearEmailWarning() {
+                email.classList.remove('is-invalid');
+                const feedback = email.parentNode.querySelector('.invalid-feedback');
+                if (feedback) {
+                    feedback.style.display = 'none';
+                }
+            }
+
+            function clearPasswordWarning() {
+                password.classList.remove('is-invalid');
+                const feedback = password.parentNode.querySelector('.invalid-feedback');
+                if (feedback) {
+                    feedback.style.display = 'none';
+                }
+            }
+
+            if (email) {
+                email.addEventListener('input', clearEmailWarning);
+            }
+            if (password) {
+                password.addEventListener('input', clearPasswordWarning);
+            }
+        });
+    </script>
 </body>
 </html>

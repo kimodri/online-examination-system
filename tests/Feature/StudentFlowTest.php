@@ -762,15 +762,15 @@ class StudentFlowTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
-        $registerResponse->assertSessionHasErrors(['email' => 'account already exists']);
+        $registerResponse->assertSessionHasErrors(['email' => 'Account already exists.']);
 
-        // 3. Try logging in with invalid credentials, assert "wrong credentials. try again"
+        // 3. Try logging in with invalid credentials, assert "Wrong credentials. Try again."
         $loginResponse = $this->post(route('login.submitLogin'), [
             'email' => $duplicateEmail,
             'password' => 'wrongpassword',
         ]);
-        $loginResponse->assertSessionHasErrors(['email' => 'wrong credentials. try again']);
-        $loginResponse->assertSessionHasErrors(['password' => 'wrong credentials. try again']);
+        $loginResponse->assertSessionHasErrors(['email' => 'Wrong credentials. Try again.']);
+        $loginResponse->assertSessionDoesntHaveErrors(['password']);
 
         // Clean up
         DB::table('users')->where('id', $userId)->delete();
