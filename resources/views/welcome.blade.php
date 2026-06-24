@@ -444,7 +444,7 @@
                     <div class="col-lg-7">
                         <span class="pill-academic">Academic Driven</span>
                         <h2 class="fw-bold mt-2 mb-3" style="font-size: 2.2rem; color: var(--navy); line-height: 1.2;">Assessments,<br>Built Different.</h2>
-                        <p class="mb-4" style="color: var(--text-gray); font-size: 1.05rem;">Examora puts educators in full control — from question banks to real-time results — while giving students a clean, focused space to perform at their best.</p>
+                        <p class="mb-4" style="color: var(--text-gray); font-size: 1.05rem;">Examora puts educators in full control — from question banks to real-time results while giving students a clean, focused space to perform at their best.</p>
                         <div class="d-flex flex-wrap gap-2">
                             <span class="about-feature-chip"><i class="bi bi-pencil-square"></i> Create &amp; Manage</span>
                             <span class="about-feature-chip"><i class="bi bi-graph-up-arrow"></i> Track Performance</span>

@@ -1,8 +1,10 @@
-# Online Examination System
+# Online Examination System: EXAMORA
 
 A Laravel-based online examination system for collaborative development.
 
-This guide explains how to clone the project, configure the local environment, connect to the shared database, and start developing safely.
+Examora puts educators in full control — from question banks to real-time results while giving students a clean, focused space to perform at their best.
+
+
 
 ## Tech Stack
 
@@ -45,13 +47,6 @@ Install frontend dependencies:
 
 ```bash
 npm install
-
-
-## IVE ALREADY INCLUDED THE DB CREDENTIALS ON THE .ENV FILE
-## IT CAN ALSO BE USED FOR LOCAL DEV
-
-
-## Run the App Locally
 
 Start the Laravel development server:
 
@@ -100,41 +95,6 @@ Clear app cache:
 ```bash
 php artisan cache:clear
 ```
-
-List registered routes:
-
-```bash
-php artisan route:list
-```
-
-Run pending migrations only:
-
-```bash
-php artisan migrate
-```
-
-Only run migrations against the shared database after checking with the team.
-
-## Troubleshooting
-
-If the app cannot find the application key:
-
-```bash
-php artisan key:generate
-```
-
-If environment changes are not applying:
-
-```bash
-php artisan config:clear
-```
-
-If frontend changes are not showing:
-
-```bash
-npm run dev
-```
-
 If dependencies are missing:
 
 ```bash
