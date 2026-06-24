@@ -11,17 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('exams', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('subject_id')->constrained('subjects')->cascadeOnDelete();
-            $table->foreignId('creator_id')->constrained('users')->cascadeOnDelete();
-            $table->string('title');
-            $table->unsignedInteger('duration_minutes');
-            $table->timestamp('starts_at')->nullable();
-            $table->timestamp('ends_at')->nullable();
-            $table->enum('status', ['draft', 'published', 'closed'])->default('draft');
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('exams')) {
+            Schema::create('exams', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('subject_id')->constrained('subjects')->cascadeOnDelete();
+                $table->foreignId('creator_id')->constrained('users')->cascadeOnDelete();
+                $table->string('title');
+                $table->unsignedInteger('duration_minutes');
+                $table->timestamp('starts_at')->nullable();
+                $table->timestamp('ends_at')->nullable();
+                $table->enum('status', ['draft', 'published', 'closed'])->default('draft');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

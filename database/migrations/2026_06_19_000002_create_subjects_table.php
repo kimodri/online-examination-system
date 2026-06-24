@@ -11,14 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('subjects', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('creator_id')->constrained('users')->cascadeOnDelete();
-            $table->string('name');
-            $table->text('description')->nullable();
-            $table->string('class_code', 10)->unique();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('subjects')) {
+            Schema::create('subjects', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('creator_id')->constrained('users')->cascadeOnDelete();
+                $table->string('name');
+                $table->text('description')->nullable();
+                $table->string('class_code', 10)->unique();
+                $table->timestamps();
+            });
+        }
     }
 
     /**

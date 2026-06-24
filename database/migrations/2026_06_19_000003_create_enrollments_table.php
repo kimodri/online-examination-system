@@ -11,15 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('enrollments', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('subject_id')->constrained('subjects')->cascadeOnDelete();
-            $table->foreignId('taker_id')->constrained('users')->cascadeOnDelete();
-            $table->timestamp('enrolled_at')->useCurrent();
-            $table->timestamps();
+        if (!Schema::hasTable('enrollments')) {
+            Schema::create('enrollments', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('subject_id')->constrained('subjects')->cascadeOnDelete();
+                $table->foreignId('taker_id')->constrained('users')->cascadeOnDelete();
+                $table->timestamp('enrolled_at')->useCurrent();
+                $table->timestamps();
 
-            $table->unique(['subject_id', 'taker_id']);
-        });
+                $table->unique(['subject_id', 'taker_id']);
+            });
+        }
     }
 
     /**

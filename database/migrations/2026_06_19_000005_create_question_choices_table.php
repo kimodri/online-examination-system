@@ -11,13 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('question_choices', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
-            $table->string('choice_text', 500);
-            $table->boolean('is_correct')->default(false);
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('question_choices')) {
+            Schema::create('question_choices', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
+                $table->string('choice_text', 500);
+                $table->boolean('is_correct')->default(false);
+                $table->timestamps();
+            });
+        }
     }
 
     /**

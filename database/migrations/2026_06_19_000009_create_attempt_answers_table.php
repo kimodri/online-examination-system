@@ -11,16 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('attempt_answers', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('attempt_id')->constrained('exam_attempts')->cascadeOnDelete();
-            $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
-            $table->foreignId('selected_choice_id')->nullable()->constrained('question_choices')->nullOnDelete();
-            $table->boolean('is_correct')->nullable();
-            $table->timestamps();
+        if (!Schema::hasTable('attempt_answers')) {
+            Schema::create('attempt_answers', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('attempt_id')->constrained('exam_attempts')->cascadeOnDelete();
+                $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
+                $table->foreignId('selected_choice_id')->nullable()->constrained('question_choices')->nullOnDelete();
+                $table->boolean('is_correct')->nullable();
+                $table->timestamps();
 
-            $table->unique(['attempt_id', 'question_id']);
-        });
+                $table->unique(['attempt_id', 'question_id']);
+            });
+        }
     }
 
     /**

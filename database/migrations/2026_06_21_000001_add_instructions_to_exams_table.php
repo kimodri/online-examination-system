@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('exams', function (Blueprint $table) {
-            $table->text('instructions')->nullable();
-        });
+        if (!Schema::hasColumn('exams', 'instructions')) {
+            Schema::table('exams', function (Blueprint $table) {
+                $table->text('instructions')->nullable();
+            });
+        }
     }
 
     /**

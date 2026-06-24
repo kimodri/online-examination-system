@@ -11,17 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('exam_attempts', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
-            $table->foreignId('taker_id')->constrained('users')->cascadeOnDelete();
-            $table->timestamp('started_at');
-            $table->timestamp('submitted_at')->nullable();
-            $table->enum('status', ['in_progress', 'submitted', 'graded'])->default('in_progress');
-            $table->unsignedInteger('score')->nullable();
-            $table->unsignedInteger('total_questions')->nullable();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('exam_attempts')) {
+            Schema::create('exam_attempts', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
+                $table->foreignId('taker_id')->constrained('users')->cascadeOnDelete();
+                $table->timestamp('started_at');
+                $table->timestamp('submitted_at')->nullable();
+                $table->enum('status', ['in_progress', 'submitted', 'graded'])->default('in_progress');
+                $table->unsignedInteger('score')->nullable();
+                $table->unsignedInteger('total_questions')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     /**
