@@ -68,13 +68,22 @@
                     ['Doctoral Thesis Seminar', 'RES-900', 6.0, 12],
                 ];
             @endphp
-            @foreach($sample as $i => $c)
+            <!-- @foreach($sample as $i => $c)
                 <div class="class-list-row accent-{{ $i + 1 }}">
                     <div class="class-list-row__body">
                         <div class="class-list-row__title">{{ $c[0] }}</div>
                         <div class="class-list-row__meta">Code: {{ $c[1] }} | Credits: {{ number_format($c[2], 1) }}</div>
                     </div>
                     <span class="class-list-row__pill">{{ $c[3] }} Students</span>
+                </div>
+            @endforeach -->
+            @foreach($classes as $class)
+                <div class="class-list-row accent-{{ $class + 1 }}">
+                    <div class="class-list-row__body">
+                        <div class="class-list-row__title">{{ $class->name }}</div>
+                        <div class="class-list-row__meta">Code: {{ $c->code }} | Credits: {{ number_format($class->credits, 1) }}</div>
+                    </div>
+                    <span class="class-list-row__pill">{{ $stats[1] }} Students</span>
                 </div>
             @endforeach
         @endforelse
