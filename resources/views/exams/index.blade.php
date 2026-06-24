@@ -17,12 +17,12 @@
         @if(($subjects ?? [])->isNotEmpty())
             <div class="flex gap-8 items-center">
                 <select id="exam-subject-picker" style="height:38px;padding:0 12px;border:1px solid var(--line-soft);border-radius:8px;background:var(--surface-1);color:var(--ink-900);font-size:14px;">
-                    <option value="">Select class…</option>
+                    <option value="" data-url="">All Classes</option>
                     @foreach($subjects as $subject)
-                        <option value="{{ route('exam.viewCreateExam', $subject->id) }}">{{ $subject->name }}</option>
+                        <option value="{{ $subject->name }}" data-url="{{ route('exam.viewCreateExam', $subject->id) }}">{{ $subject->name }}</option>
                     @endforeach
                 </select>
-                <button type="button" class="btn btn-primary" onclick="var s=document.getElementById('exam-subject-picker');if(s.value){window.location=s.value;}else{document.getElementById('warningModal').classList.add('is-open');}">
+                <button type="button" class="btn btn-primary" onclick="createExamWithSubject()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     Create New Exam
                 </button>
@@ -54,7 +54,7 @@
                 </thead>
                 <tbody>
                     @forelse(($exams ?? []) as $exam)
-                        <tr data-status="{{ $exam->display_status }}">
+                        <tr data-status="{{ $exam->display_status }}" data-class="{{ $exam->subject_name }}">
                             <td><a href="{{ route('exam.viewPreviewExam', $exam->id) }}" class="cell-title">{{ $exam->title }}</a></td>
                             <td>{{ $exam->subject_name }}</td>
                             <td>{{ $exam->datetime }}</td>
@@ -80,16 +80,35 @@
 
 @push('scripts')
 <script>
+    function applyFilters() {
+        const statusFilter = document.querySelector('.tabbar .is-active')?.dataset.filter ?? 'all';
+        const classFilter  = document.getElementById('exam-subject-picker')?.value ?? '';
+        document.querySelectorAll('tbody tr[data-status]').forEach(row => {
+            const statusMatch = statusFilter === 'all' || row.dataset.status === statusFilter;
+            const classMatch  = !classFilter || row.dataset.class === classFilter;
+            row.style.display = (statusMatch && classMatch) ? '' : 'none';
+        });
+    }
+
+    function createExamWithSubject() {
+        const select = document.getElementById('exam-subject-picker');
+        const url = select.options[select.selectedIndex]?.dataset.url;
+        if (url) {
+            window.location = url;
+        } else {
+            document.getElementById('warningModal').classList.add('is-open');
+        }
+    }
+
     document.querySelectorAll('.tabbar [data-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.tabbar [data-filter]').forEach(b => b.classList.remove('is-active'));
             btn.classList.add('is-active');
-            const filter = btn.dataset.filter;
-            document.querySelectorAll('tbody tr[data-status]').forEach(row => {
-                row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
-            });
+            applyFilters();
         });
     });
+
+    document.getElementById('exam-subject-picker')?.addEventListener('change', applyFilters);
 </script>
 @endpush
 

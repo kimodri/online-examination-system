@@ -123,7 +123,7 @@
 
         /* ---------- Hero ---------- */
         .examora-hero {
-            flex: 1;
+            min-height: calc(100vh - 73px);
             background-color: var(--bg-soft);
             border-bottom: 1px solid var(--border-soft);
             display: flex;
@@ -132,7 +132,7 @@
 
         .examora-hero h1 {
             font-weight: 800;
-            font-size: 2.85rem;
+            font-size: clamp(1.55rem, 4vw + 0.8rem, 2.85rem);
             line-height: 1.15;
             color: var(--navy);
         }
@@ -165,10 +165,17 @@
 
         .examora-hero-art {
             width: 100%;
+            max-height: calc(100vh - 200px);
             aspect-ratio: 1 / 1.05;
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        .examora-hero-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         /* ---------- Footer ---------- */
@@ -190,9 +197,40 @@
             color: var(--teal);
         }
 
+        @media (max-width: 991px) {
+            .examora-hero {
+                align-items: flex-start;
+                min-height: auto;
+            }
+            .examora-hero .col-lg-6 {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .examora-hero p.lead {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .examora-hero .row {
+                --bs-gutter-y: 2rem;
+            }
+            .examora-hero-art {
+                margin-top: 0;
+                margin-left: auto;
+                margin-right: auto;
+                max-width: 260px;
+                aspect-ratio: 1 / 1;
+            }
+        }
+
         @media (max-width: 767px) {
-            .examora-hero h1 { font-size: 2.1rem; }
-            .examora-hero-art { margin-top: 2.5rem; aspect-ratio: 16/10; }
+            .examora-hero .row { --bs-gutter-y: 1.5rem; }
+            .examora-hero-art { max-width: 220px; aspect-ratio: 1 / 1; }
+        }
+
+        @media (max-width: 480px) {
+            .examora-hero-art { max-width: 180px; }
         }
 
         /* ---------- About Hero & Story ---------- */
@@ -221,21 +259,37 @@
         }
         .story-img-caption strong { font-size: 1.05rem; display: block; }
         .story-img-caption span { font-size: .82rem; opacity: .85; }
-        .story-stats { display: flex; gap: 2.5rem; margin-top: 1.75rem; }
-        .story-stats .num { font-weight: 800; font-size: 1.9rem; color: var(--teal-dark); }
-        .story-stats .label { font-size: .82rem; color: var(--text-gray); }
-        .story-stats .divider { width: 1px; background: var(--border-soft); }
+        .story-stats { display: flex; gap: 1.5rem; margin-top: 1.75rem; }
+        .story-stats .num { font-weight: 800; font-size: 1.9rem; color: var(--teal-dark); line-height: 1; margin-bottom: .2rem; }
+        .story-stats .label { font-size: .78rem; color: var(--text-gray); }
+        .story-stats .divider { width: 1px; background: var(--border-soft); align-self: stretch; }
+        .story-stat-icon { color: var(--teal-dark); font-size: .9rem; margin-bottom: .3rem; display: block; }
 
         .pillar-card {
             background: #fff; border: 1px solid var(--border-soft); border-radius: .85rem;
             padding: 1.75rem; height: 100%;
+            box-shadow: 0 4px 15px rgba(0, 32, 69, 0.04);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .pillar-card.highlight { background: var(--teal-dark); color: #fff; border-color: var(--teal-dark); }
-        .pillar-card .icon { font-size: 1.5rem; color: var(--teal-dark); margin-bottom: .9rem; display: block; }
-        .pillar-card.highlight .icon { color: #fff; }
-        .pillar-card h3 { font-weight: 700; font-size: 1.1rem; margin-bottom: .5rem; }
-        .pillar-card p { font-size: .9rem; color: var(--text-gray); margin: 0; }
-        .pillar-card.highlight p { color: rgba(255,255,255,.85); }
+        .pillar-card .icon { font-size: 1.5rem; color: var(--teal-dark); margin-bottom: .9rem; display: block; transition: color 0.3s ease; }
+        .pillar-card h3 { font-weight: 700; font-size: 1.1rem; margin-bottom: .5rem; transition: color 0.3s ease; }
+        .pillar-card p { font-size: .9rem; color: var(--text-gray); margin: 0; transition: color 0.3s ease; }
+        .pillar-card:hover {
+            background: var(--teal-dark);
+            color: #fff;
+            border-color: var(--teal-dark);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(11, 104, 118, 0.25);
+        }
+        .pillar-card:hover .icon {
+            color: #fff;
+        }
+        .pillar-card:hover h3 {
+            color: #fff;
+        }
+        .pillar-card:hover p {
+            color: rgba(255, 255, 255, 0.9);
+        }
 
         .team-avatar {
             width: 100%; aspect-ratio: 1; border-radius: .75rem;
@@ -278,6 +332,45 @@
         .resource-card p { color: var(--text-gray); font-size: .9rem; margin-bottom: .9rem; }
         .resource-card a { color: var(--teal-dark); font-weight: 700; text-decoration: none; font-size: .92rem; }
         .resource-card a:hover { color: var(--navy); }
+
+        /* ---------- About Feature Chips & Platform Card ---------- */
+        .about-feature-chip {
+            display: inline-flex; align-items: center; gap: .4rem;
+            background: #fff; border: 1px solid var(--border-soft);
+            border-radius: 2rem; padding: .45rem .9rem;
+            font-size: .82rem; font-weight: 600; color: var(--navy);
+        }
+        .about-feature-chip i { color: var(--teal-dark); }
+
+        .about-platform-card {
+            background: #fff; border: 1px solid var(--border-soft);
+            border-radius: 1rem; padding: 1.4rem 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 32, 69, 0.06);
+            width: 100%; max-width: 280px;
+        }
+        .about-platform-card .card-label {
+            font-size: .75rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .05em; color: var(--teal-dark); margin-bottom: .9rem;
+        }
+        .about-platform-row {
+            display: flex; align-items: center; gap: .75rem;
+            padding: .6rem 0; border-bottom: 1px solid var(--border-soft);
+        }
+        .about-platform-row:last-child { border-bottom: none; }
+        .about-platform-row .abt-icon {
+            width: 2.25rem; height: 2.25rem; border-radius: .5rem;
+            background: #dceaee; display: flex; align-items: center; justify-content: center;
+            color: var(--teal-dark); font-size: 1rem; flex-shrink: 0;
+        }
+        .about-platform-row .abt-label { font-size: .82rem; font-weight: 700; color: var(--navy); }
+        .about-platform-row .abt-sub { font-size: .74rem; color: var(--text-gray); }
+
+        .story-callout {
+            background: #eef7f8; border-left: 3px solid var(--teal-dark);
+            border-radius: 0 .5rem .5rem 0; padding: .85rem 1.15rem;
+            margin: 1.25rem 0; font-style: italic;
+            color: var(--teal-dark); font-weight: 600; font-size: .95rem;
+        }
     </style>
 </head>
 <body>
@@ -306,13 +399,13 @@
     </header>
 
     <!-- Hero -->
-    <section class="examora-hero py-5">
-        <div class="container py-4">
+    <section class="examora-hero py-4 py-lg-5">
+        <div class="container py-2 py-lg-3">
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <h1 class="mb-4">
-                        Build your aura,<br>
-                        one exam a time<br>
+                        Build your aura,<br class="d-none d-lg-inline">
+                        one exam a time<br class="d-none d-lg-inline">
                         with <span class="accent">Examora</span>
                     </h1>
                     <p class="lead mb-4">
@@ -346,14 +439,35 @@
         <div class="container py-4">
             
             {{-- About Hero --}}
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-4 mb-5 p-4 border rounded-4" style="background: var(--bg-soft);">
-                <div style="max-width:560px;">
-                    <span class="pill-academic">Academic Driven</span>
-                    <h2 class="fw-bold mb-3 mt-2" style="font-size: 2.2rem; color: var(--navy);">Simplifying Online Assessments</h2>
-                    <p style="color: var(--text-gray);">Examora is a web-based Online Examination System developed as part of our Web Development course project. It allows educators to create subjects, build examinations, and monitor student performance, while enabling students to enroll and take assessments in a simple and organized environment.</p>
-                </div>
-                <div class="badge-rings">
-                    <div class="inner"><i class="bi bi-patch-check-fill"></i></div>
+            <div class="mb-5 p-4 p-lg-5 border rounded-4" style="background: var(--bg-soft);">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-lg-7">
+                        <span class="pill-academic">Academic Driven</span>
+                        <h2 class="fw-bold mt-2 mb-3" style="font-size: 2.2rem; color: var(--navy); line-height: 1.2;">Assessments,<br>Built Different.</h2>
+                        <p class="mb-4" style="color: var(--text-gray); font-size: 1.05rem;">Examora puts educators in full control — from question banks to real-time results — while giving students a clean, focused space to perform at their best.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="about-feature-chip"><i class="bi bi-pencil-square"></i> Create &amp; Manage</span>
+                            <span class="about-feature-chip"><i class="bi bi-graph-up-arrow"></i> Track Performance</span>
+                            <span class="about-feature-chip"><i class="bi bi-shield-check"></i> Secure by Design</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 d-flex justify-content-center justify-content-lg-end">
+                        <div class="about-platform-card">
+                            <p class="card-label mb-0">Platform Overview</p>
+                            <div class="about-platform-row">
+                                <div class="abt-icon"><i class="bi bi-person-badge"></i></div>
+                                <div><div class="abt-label">Educators</div><div class="abt-sub">Create, manage &amp; grade</div></div>
+                            </div>
+                            <div class="about-platform-row">
+                                <div class="abt-icon"><i class="bi bi-mortarboard"></i></div>
+                                <div><div class="abt-label">Students</div><div class="abt-sub">Enroll, take &amp; track</div></div>
+                            </div>
+                            <div class="about-platform-row">
+                                <div class="abt-icon"><i class="bi bi-bar-chart-line"></i></div>
+                                <div><div class="abt-label">Results</div><div class="abt-sub">Instant &amp; detailed</div></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -364,19 +478,31 @@
                         <img src="{{ asset('images/group3.JPG') }}" alt="Group 3 planning session">
                         <div class="story-img-caption">
                             <strong>Created in June 2026</strong>
-                            <span>A final project requirement for Web Development</span>
+                            <span>A final project for Web Development</span>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-6">
                     <h2 class="fw-bold mb-3" style="color: var(--navy);">Our Story</h2>
-                    <p class="text-secondary">Examora was developed by Group 3 as a Web Development course project to create a centralized, user-friendly online examination platform.</p>
-                    <p class="text-secondary">Designed to simplify assessments, the platform allows educators to manage subjects, build question banks, and monitor performance in one place, while enabling students to easily join classes, take examinations, and track their progress in a personalized dashboard.</p>
-
+                    <p class="text-secondary">Group 3 set out to solve a real problem: online exam management was fragmented and stressful for everyone involved. In five focused days, we built Examora — a unified platform where educators own the full assessment lifecycle and students have everything they need in one dashboard.</p>
+                    <div class="story-callout">
+                        "Five days. Four builders. One platform that actually works."
+                    </div>
                     <div class="story-stats">
-                        <div><div class="num">5 days</div><div class="label">Project Development</div></div>
+                        <div>
+                            <i class="bi bi-calendar-check story-stat-icon"></i>
+                            <div class="num">5</div><div class="label">Day Sprint</div>
+                        </div>
                         <div class="divider"></div>
-                        <div><div class="num">99.9%</div><div class="label">Pure Will Power + 0.01% Coffee</div></div>
+                        <div>
+                            <i class="bi bi-people story-stat-icon"></i>
+                            <div class="num">4</div><div class="label">Builders</div>
+                        </div>
+                        <div class="divider"></div>
+                        <div>
+                            <i class="bi bi-cup-hot story-stat-icon"></i>
+                            <div class="num">99.9%</div><div class="label">Pure Willpower</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -393,7 +519,7 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="pillar-card highlight">
+                        <div class="pillar-card">
                             <i class="bi bi-eye icon"></i>
                             <h3>Stress Fun Level</h3>
                             <p>Frequently reached critical levels whenever merge conflicts and unexpected bugs appeared. It was fun!</p>

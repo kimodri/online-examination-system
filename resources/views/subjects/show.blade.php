@@ -5,29 +5,36 @@
             position: fixed;
             bottom: 32px;
             right: 32px;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
+            height: 48px;
+            padding: 0 22px 0 16px;
+            border-radius: 999px;
             background-color: var(--teal-700);
             color: #ffffff;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
+            gap: 8px;
             box-shadow: var(--shadow-pop);
             z-index: 999;
-            transition: background-color 0.2s ease, transform 0.2s ease;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
         .fab-create-exam:hover {
             background-color: var(--teal-800);
-            transform: scale(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(11, 104, 118, 0.35);
             color: #ffffff;
         }
         .fab-create-exam:active {
-            transform: scale(0.95);
+            transform: translateY(0);
         }
         .fab-create-exam svg {
-            width: 24px;
-            height: 24px;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
         }
     </style>
 @endpush
@@ -68,7 +75,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 </button>
             </div>
-            <a href="{{ route('subject.viewEditSubject', $subjectId) }}" class="btn btn-primary">Edit Class</a>
+            <a href="{{ route('subject.viewEditSubject', $subjectId) }}" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit Class
+            </a>
         </div>
     </div>
 
@@ -149,7 +159,10 @@
                     <h3 style="font-size:17px;">Question Bank</h3>
                     <p class="text-faint text-sm">{{ $stats['question_count'] ?? 121 }} questions saved for {{ $subjectName }}.</p>
                 </div>
-                <a href="{{ route('question.viewQuestionBank', $subjectId) }}" class="btn btn-primary">Open Question Bank</a>
+                <a href="{{ route('question.viewQuestionBank', $subjectId) }}" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6"/><path d="M9 16h6"/><path d="M9 8h1"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>
+                    Question Bank
+                </a>
             </div>
             <div class="question-grid">
                 @forelse(($questions ?? []) as $q)
@@ -270,11 +283,11 @@
     </div>
 
     {{-- Floating Action Button to Create Exam --}}
-    <a href="{{ route('exam.viewCreateExam', $subjectId) }}" class="fab-create-exam" title="Create Exam">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"/>
-            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    <a href="{{ route('exam.viewCreateExam', $subjectId) }}" class="fab-create-exam">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
+        Create New Exam
     </a>
 @endsection
 

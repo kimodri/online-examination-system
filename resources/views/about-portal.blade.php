@@ -85,35 +85,41 @@
         border-radius: var(--radius-md);
         padding: 20px;
         box-shadow: var(--shadow-card);
-    }
-    .pillar-item.highlight {
-        background: var(--teal-700);
-        color: #fff;
-        border-color: var(--teal-700);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .pillar-item .p-icon {
         font-size: 24px;
         color: var(--teal-600);
         margin-bottom: 12px;
         display: block;
-    }
-    .pillar-item.highlight .p-icon {
-        color: var(--teal-100);
+        transition: color 0.3s ease;
     }
     .pillar-item h3 {
         font-size: 16px;
         font-weight: 700;
         margin-bottom: 8px;
-    }
-    .pillar-item.highlight h3 {
-        color: #fff;
+        transition: color 0.3s ease;
     }
     .pillar-item p {
         font-size: 13px;
         color: var(--ink-500);
         line-height: 1.5;
+        transition: color 0.3s ease;
     }
-    .pillar-item.highlight p {
+    .pillar-item:hover {
+        background: var(--teal-700);
+        color: #fff;
+        border-color: var(--teal-700);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(15, 92, 107, 0.2);
+    }
+    .pillar-item:hover .p-icon {
+        color: var(--teal-100);
+    }
+    .pillar-item:hover h3 {
+        color: #fff;
+    }
+    .pillar-item:hover p {
         color: var(--teal-100);
     }
 
@@ -207,7 +213,7 @@
                 <h3>Coffee Consumption</h3>
                 <p>67 cups consumed throughout planning, debugging, and late-night coding sessions.</p>
             </div>
-            <div class="pillar-item highlight">
+            <div class="pillar-item">
                 <span class="p-icon">👀</span>
                 <h3>Stress Fun Level</h3>
                 <p>Frequently reached critical levels whenever merge conflicts and unexpected bugs appeared. It was fun!</p>

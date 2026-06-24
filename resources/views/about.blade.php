@@ -122,13 +122,28 @@
         .pillar-card {
             background: #fff; border: 1px solid var(--border-soft); border-radius: .85rem;
             padding: 1.75rem; height: 100%;
+            box-shadow: 0 4px 15px rgba(0, 32, 69, 0.04);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .pillar-card.highlight { background: var(--teal-dark); color: #fff; border-color: var(--teal-dark); }
-        .pillar-card .icon { font-size: 1.5rem; color: var(--teal-dark); margin-bottom: .9rem; display: block; }
-        .pillar-card.highlight .icon { color: #fff; }
-        .pillar-card h3 { font-weight: 700; font-size: 1.1rem; margin-bottom: .5rem; }
-        .pillar-card p { font-size: .9rem; color: var(--text-gray); margin: 0; }
-        .pillar-card.highlight p { color: rgba(255,255,255,.85); }
+        .pillar-card .icon { font-size: 1.5rem; color: var(--teal-dark); margin-bottom: .9rem; display: block; transition: color 0.3s ease; }
+        .pillar-card h3 { font-weight: 700; font-size: 1.1rem; margin-bottom: .5rem; transition: color 0.3s ease; }
+        .pillar-card p { font-size: .9rem; color: var(--text-gray); margin: 0; transition: color 0.3s ease; }
+        .pillar-card:hover {
+            background: var(--teal-dark);
+            color: #fff;
+            border-color: var(--teal-dark);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(11, 104, 118, 0.25);
+        }
+        .pillar-card:hover .icon {
+            color: #fff;
+        }
+        .pillar-card:hover h3 {
+            color: #fff;
+        }
+        .pillar-card:hover p {
+            color: rgba(255, 255, 255, 0.9);
+        }
 
         /* ---------- Team ---------- */
         .team-avatar {
@@ -240,7 +255,7 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="pillar-card highlight">
+                    <div class="pillar-card">
                         <i class="bi bi-eye icon"></i>
                         <h3>Stress Fun Level</h3>
                         <p>Frequently reached critical levels whenever merge conflicts and unexpected bugs appeared. It was fun!</p>
