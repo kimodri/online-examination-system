@@ -21,26 +21,3 @@
         <button type="submit" class="btn btn-primary">Save Changes</button>
     </form>
 </div>
-
-<div class="card card-pad">
-    <h3 style="font-size:16px;margin-bottom:4px;">Change Password</h3>
-    <p class="text-xs text-faint mb-16">Leave blank if you don't want to change your password.</p>
-    <form method="POST" action="{{ route('settings.update') }}">
-        @csrf
-        <div class="form-row mb-12">
-            <label class="form-label">Current Password</label>
-            <input type="password" name="current_password" class="form-control" autocomplete="current-password">
-            @error('current_password') <span class="form-error">{{ $message }}</span> @enderror
-        </div>
-        <div class="form-row mb-12">
-            <label class="form-label">New Password</label>
-            <input type="password" name="password" class="form-control" autocomplete="new-password">
-            @error('password') <span class="form-error">{{ $message }}</span> @enderror
-        </div>
-        <div class="form-row mb-16">
-            <label class="form-label">Confirm New Password</label>
-            <input type="password" name="password_confirmation" class="form-control" autocomplete="new-password">
-        </div>
-        <button type="submit" class="btn btn-primary">Update Password</button>
-    </form>
-</div>

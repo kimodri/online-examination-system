@@ -1,9 +1,3 @@
-{{-- resources/views/exams/index.blade.php
-     Suggested route: GET /exams  ->  exam.viewAllExams  (ExamController@viewAllExams)
-     No wireframe was provided for this screen; styled to match the rest of the portal.
-     Expected data:
-       - $exams   Collection across all of the teacher's subjects (title, subject, datetime, question_count, status)
---}}
 @extends('layouts.faculty')
 
 @section('title', 'All Exams')

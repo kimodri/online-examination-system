@@ -1,10 +1,3 @@
-{{-- DEV NOTE:
-     The "Readiness Check" panel below (network/camera/secure-browser checks and the
-     "System Monitoring Active" warning) is visual only. Per the FRD's Out-of-Scope section,
-     proctoring / anti-cheating monitoring is NOT implemented. These indicators are static
-     placeholders for a possible future phase, not live checks. Only the integrity checkbox
-     and "Start Exam" button below are functionally wired up.
---}}
 @extends('layouts.taker')
 
 @section('title', 'Exam Instructions')

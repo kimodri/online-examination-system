@@ -100,31 +100,15 @@ class PageController extends Controller
         return view('settings.student');
     }
 
-    // POST: update name / email / password
+    // POST: update name / email
     public function updateSettings(Request $request)
     {
         $user = Auth::user();
 
-        $rules = [
+        $validated = $request->validate([
             'name'  => 'sometimes|string|max:255',
             'email' => 'sometimes|email|max:255|unique:users,email,' . $user->id,
-        ];
-
-        if ($request->filled('password')) {
-            $rules['password']              = 'min:8|confirmed';
-            $rules['current_password']      = 'required';
-        }
-
-        $validated = $request->validate($rules);
-
-        if ($request->filled('current_password')) {
-            if (!\Hash::check($request->current_password, $user->password)) {
-                return back()->withErrors(['current_password' => 'Current password is incorrect.']);
-            }
-            $validated['password'] = \Hash::make($validated['password']);
-        } else {
-            unset($validated['password']);
-        }
+        ]);
 
         $validated['updated_at'] = now();
         DB::table('users')->where('id', $user->id)->update($validated);
