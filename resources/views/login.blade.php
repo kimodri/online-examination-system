@@ -166,7 +166,7 @@
                         @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
-                    <button type="submit" class="btn btn-examora-signin w-100">Sign In</button>
+                    <button type="submit" id="signin-btn" class="btn btn-examora-signin w-100">Sign In</button>
                 </form>
 
                 <p class="text-center examora-footer-link mt-4 mb-0">
@@ -202,6 +202,12 @@
             if (password) {
                 password.addEventListener('input', clearPasswordWarning);
             }
+
+            const signinBtn = document.getElementById('signin-btn');
+            document.querySelector('form').addEventListener('submit', function () {
+                signinBtn.disabled = true;
+                signinBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Signing in…';
+            });
         });
     </script>
 </body>

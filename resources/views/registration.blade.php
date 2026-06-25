@@ -166,7 +166,7 @@
                                class="form-control" required>
                     </div>
 
-                    <button type="submit" class="btn btn-examora-signup w-100">Sign Up</button>
+                    <button type="submit" id="signup-btn" class="btn btn-examora-signup w-100">Create Account</button>
                 </form>
 
                 <p class="text-center examora-footer-link mt-4 mb-0">
@@ -203,6 +203,12 @@
             password.addEventListener('input', handlePasswordChange);
             confirmation.addEventListener('input', handlePasswordChange);
             email.addEventListener('input', handleEmailChange);
+
+            const signupBtn = document.getElementById('signup-btn');
+            document.querySelector('form').addEventListener('submit', function () {
+                signupBtn.disabled = true;
+                signupBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Creating account…';
+            });
         });
     </script>
 </body>
