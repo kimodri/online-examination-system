@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class PageController extends Controller
 {
@@ -109,6 +110,23 @@ class PageController extends Controller
             'name'  => 'sometimes|string|max:255',
             'email' => 'sometimes|email|max:255|unique:users,email,' . $user->id,
         ]);
+      
+
+        if ($request->filled('password')) {
+            $rules['password']              = 'min:8|confirmed';
+            $rules['current_password']      = 'required';
+        }
+
+        $validated = $request->validate($rules);
+
+        if ($request->filled('current_password')) {
+            if (!Hash::check($request->current_password, $user->password)) {
+                return back()->withErrors(['current_password' => 'Current password is incorrect.']);
+            }
+            $validated['password'] = Hash::make($validated['password']);
+        } else {
+            unset($validated['password']);
+        }
 
         $validated['updated_at'] = now();
         DB::table('users')->where('id', $user->id)->update($validated);
