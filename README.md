@@ -6,6 +6,7 @@ Examora puts educators in full control — from question banks to real-time resu
 
 
 
+
 ## Tech Stack
 
 - PHP 8.3+
@@ -14,7 +15,7 @@ Examora puts educators in full control — from question banks to real-time resu
 - Node.js and npm
 - Vite
 - Bootstrap 5
-- Shared team database
+- SQL 
 
 ## Before You Start
 
