@@ -106,15 +106,14 @@ class PageController extends Controller
     {
         $user = Auth::user();
 
-        $validated = $request->validate([
+        $rules = [
             'name'  => 'sometimes|string|max:255',
             'email' => 'sometimes|email|max:255|unique:users,email,' . $user->id,
-        ]);
-      
+        ];
 
         if ($request->filled('password')) {
-            $rules['password']              = 'min:8|confirmed';
-            $rules['current_password']      = 'required';
+            $rules['password']         = 'min:8|confirmed';
+            $rules['current_password'] = 'required';
         }
 
         $validated = $request->validate($rules);
